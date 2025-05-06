@@ -1,0 +1,94 @@
+<div class="contenedor-principal">
+    <div class="card-centrada">
+        <!-- Sección 0: Bienvenida -->
+<div *ngIf="currentStep === 0" class="bienvenida">
+    <h1 class="titulo-bienvenida">¡Bienvenido!</h1>
+    <p class="subtitulo-bienvenida">Edificio Santa Trinidad</p>
+    <p class="direccion">Goicolea 1125, La Cisterna</p>
+  </div>
+  
+  
+      <!-- Sección 1: Selección de vehículo -->
+      <div *ngIf="currentStep === 1">
+        <h2 class="titulo">Selecciona tu tipo de vehículo:</h2>
+        <div class="grid-vehiculos">
+          <div *ngFor="let vehiculo of vehiculos" class="vehiculo-boton">
+            <button class="btn-vehiculo" (click)="seleccionarTipo(vehiculo)">
+              {{ vehiculo.tipo }}
+            </button>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Sección 2: Selección de lavado -->
+      <div *ngIf="currentStep === 2 && tipoSeleccionado">
+        <h3 class="subtitulo">Selecciona el tipo de lavado:</h3>
+        <button class="btn-lavado" (click)="seleccionarOpcion('interior')">
+          Solo interior - 
+          <span *ngIf="esNumero(tipoSeleccionado.interior); else interiorPorDefinir">
+            {{ tipoSeleccionado.interior | currency:'CLP' }}
+          </span>
+          <ng-template #interiorPorDefinir>Por definir</ng-template>
+        </button>
+  
+        <button class="btn-lavado" (click)="seleccionarOpcion('interior.exterior')">
+          Interior + exterior - 
+          <span *ngIf="esNumero(tipoSeleccionado['interior.exterior']); else exteriorPorDefinir">
+            {{ tipoSeleccionado['interior.exterior'] | currency:'CLP' }}
+          </span>
+          <ng-template #exteriorPorDefinir>Por definir</ng-template>
+        </button>
+      </div>
+  
+      <!-- Sección 3: Datos de reserva -->
+      <div *ngIf="currentStep === 3 && opcionSeleccionada">
+        <div class="formulario">
+          <label class="campo">
+            Patente:
+            <input type="text" [(ngModel)]="patente" class="input" placeholder="Ej: ABCD12">
+          </label>
+          <label class="campo">
+            Departamento:
+            <input type="text" [(ngModel)]="departamento" class="input" placeholder="Ej: 304-A">
+          </label>
+        </div>
+      </div>
+  
+      <!-- Sección 4: Resumen -->
+      <div *ngIf="currentStep === 4 && puedeMostrarResumen()">
+        <div class="resumen">
+          <h4 class="resumen-titulo">Resumen:</h4>
+          <p>Vehículo: {{ tipoSeleccionado.tipo }}</p>
+          <p>Lavado: {{ opcionSeleccionada === 'interior' ? 'Solo interior' : 'Interior + exterior' }}</p>
+          <p>Patente: {{ patente }}</p>
+          <p>Departamento: {{ departamento }}</p>
+          <p>Total a pagar: <strong>{{ getPrecio() | currency:'CLP' }}</strong></p>
+        </div>
+  
+        <div class="boton-reserva">
+          <button (click)="confirmarReserva()" [disabled]="!puedeMostrarResumen()" class="btn-confirmar">
+            Confirmar Reserva
+          </button>
+        </div>
+      </div>
+  
+     <!-- Botones de Navegación -->
+     <div class="botones-navegacion">
+        <button *ngIf="currentStep > 0 && !reservaConfirmada" (click)="volver()" class="btn-volver">Volver</button>
+        <button *ngIf="currentStep < 4" (click)="siguiente()" class="btn-siguiente">Siguiente</button>
+      </div>
+      
+  
+  <!-- Card de confirmación -->
+  <!-- Mensaje emergente centrado (toast) -->
+  <div *ngIf="reservaConfirmada" class="toast-exito">
+    <div class="toast-message">
+      <p>¡Gracias por tu solicitud! Tu pedido ha sido ingresado y será procesado pronto.</p>
+      <button (click)="cerrarToast()" class="btn-cerrar-toast">X</button>
+    </div>
+  </div>
+  
+  
+    </div>
+  </div>
+  
