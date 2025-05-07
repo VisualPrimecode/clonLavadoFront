@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class ReservaService {
 
-  private baseUrl = 'https://lavado-backend.onrender.com/reservas'; // Cambia esto si usas un dominio distinto
+  private baseUrl = 'https://lavado-backend.onrender.com'; // Cambia esto si usas un dominio distinto
 
   constructor(private http: HttpClient) {}
 
