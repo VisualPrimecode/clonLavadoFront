@@ -127,8 +127,7 @@ actualizarHorariosDisponibles(fechaSeleccionada: string) {
   }
 
   confirmarReserva() {
-    // Aquí ya tienes la fecha seleccionada, y la hora se va a combinar
-    const fechaHoraReserva = `${this.fechaHora}T${this.horaSeleccionada}:00`; // Une fecha + hora
+    const fechaHoraReserva = `${this.fechaHora}T${this.horaSeleccionada}:00`;
   
     const reservaData = {
       patente: this.patente,
@@ -136,14 +135,13 @@ actualizarHorariosDisponibles(fechaSeleccionada: string) {
       tipoVehiculo: this.tipoSeleccionado.tipo,
       tipoLavado: this.opcionSeleccionada === 'interior' ? 'Solo interior' : 'Interior + exterior',
       precio: this.getPrecio(),
-      fechaHora: fechaHoraReserva, // Enviar la fecha y hora completa
+      fechaHora: fechaHoraReserva,
     };
   
-    // Enviar la reserva al backend
-    this.http.post('http://localhost:5000/reservas', reservaData).subscribe({
+    this.reservaService.crearReserva(reservaData).subscribe({
       next: (response) => {
         console.log('Reserva confirmada', response);
-        this.reservaConfirmada = true;  // Mostrar el toast de éxito
+        this.reservaConfirmada = true;
       },
       error: (error) => {
         console.error('Error al guardar la reserva', error);
