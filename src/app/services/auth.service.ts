@@ -8,7 +8,7 @@ import { environment } from '../environments/environments.prod';
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = `${environment.apiUrl}/login`;
+  private apiUrl =  `${environment.apiUrl}/login`;   // private apiUrl =  `${environment.apiUrl}/login`;
   private authToken = new BehaviorSubject<string | null>(localStorage.getItem('authToken'));
 
   constructor(private http: HttpClient) {}

@@ -220,11 +220,21 @@
 .btn-siguiente {
   background-color: #4a90e2;
   color: white;
+  transition: background-color 0.3s ease, opacity 0.3s ease;
+  cursor: pointer;
 
   &:hover {
     background-color: #3a78c2;
   }
+
+  &:disabled {
+    background-color: #a0a0a0;
+    cursor: not-allowed;
+    opacity: 0.6;
+    pointer-events: none;
+  }
 }
+
 
 .toast-exito {
   position: fixed;
@@ -271,3 +281,8 @@
   }
 }
 
+.seleccionado {
+  background-color: #4caf50; /* Verde o el color que prefieras */
+  color: white;
+  border: 2px solid #388e3c;
+}

@@ -69,4 +69,16 @@ export class AdminPanelComponent implements OnInit {
       this.showForm = false;
     }
   }
+  eliminarVehiculo(id: string) {
+    this.vehiculosService.eliminarVehiculo(id).subscribe({
+      next: () => {
+        console.log('Vehículo eliminado');
+        this.cargarVehiculos(); // recarga la lista actualizada
+      },
+      error: (err) => {
+        console.error('Error al eliminar el vehículo:', err);
+      }
+    });
+  }
+  
 }

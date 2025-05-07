@@ -40,20 +40,48 @@
         </button>
       </div>
   
-      <!-- Sección 3: Datos de reserva -->
-      <div *ngIf="currentStep === 3 && opcionSeleccionada">
-        <div class="formulario">
-          <label class="campo">
-            Patente:
-            <input type="text" [(ngModel)]="patente" class="input" placeholder="Ej: ABCD12">
-          </label>
-          <label class="campo">
-            Departamento:
-            <input type="text" [(ngModel)]="departamento" class="input" placeholder="Ej: 304-A">
-          </label>
-        </div>
-      </div>
-  
+<!-- Sección 3: Datos de reserva -->
+<div *ngIf="currentStep === 3 && opcionSeleccionada">
+  <div class="formulario">
+    <label class="campo">
+      Patente:
+      <input type="text" [(ngModel)]="patente" class="input" placeholder="Ej: ABCD12">
+    </label>
+    <label class="campo">
+      Departamento:
+      <input type="text" [(ngModel)]="departamento" class="input" placeholder="Ej: 304-A">
+    </label>
+
+    <!-- Campo para seleccionar la fecha -->
+    <label class="campo">
+      Fecha:
+      <input 
+        type="date" 
+        [(ngModel)]="fechaHora" 
+        class="input" 
+        [min]="minDate" 
+        [max]="maxDate"
+        required
+      >
+    </label>
+
+    <!-- Campo para seleccionar la hora -->
+    <div *ngIf="fechaHora">
+      <label for="hora">Hora:</label>
+      <select [(ngModel)]="horaSeleccionada" class="input">
+        <option *ngFor="let hora of horariosDisponibles" [value]="hora">{{ hora }}</option>
+      </select>
+    </div>
+
+    <!-- Mostrar la fecha y hora seleccionada -->
+    <div *ngIf="fechaHora && horaSeleccionada">
+      <p><strong>Fecha y Hora seleccionada:</strong> {{ fechaHora | date:'dd/MM/yyyy' }} a las {{ horaSeleccionada }}</p>
+    </div>
+  </div>
+</div>
+
+
+      
       <!-- Sección 4: Resumen -->
       <div *ngIf="currentStep === 4 && puedeMostrarResumen()">
         <div class="resumen">
@@ -62,6 +90,7 @@
           <p>Lavado: {{ opcionSeleccionada === 'interior' ? 'Solo interior' : 'Interior + exterior' }}</p>
           <p>Patente: {{ patente }}</p>
           <p>Departamento: {{ departamento }}</p>
+          <p>Fecha y Hora: {{ fechaHora | date:'medium' }}</p> <!-- Mostrar la fecha y hora -->
           <p>Total a pagar: <strong>{{ getPrecio() | currency:'CLP' }}</strong></p>
         </div>
   

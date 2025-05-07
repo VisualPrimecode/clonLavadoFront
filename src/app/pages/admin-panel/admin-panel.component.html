@@ -34,6 +34,7 @@
         <span><strong>Tipo:</strong> {{ vehiculo.tipo }}</span> |
         <span><strong>Interior:</strong> {{ vehiculo.interior }}</span> |
         <span><strong>Interior Exterior:</strong> {{ vehiculo['interior.exterior'] }}</span>
+        <button (click)="eliminarVehiculo(vehiculo.id)" class="btn-eliminar">Eliminar</button>
       </li>
     </ul>
   </div>

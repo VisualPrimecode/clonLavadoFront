@@ -6,13 +6,23 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class ReservaService {
-  private apiUrl = 'https://lavado-backend.onrender.com/reservas'; // URL de tu backend
+
+  private baseUrl = 'https://lavado-backend.onrender.com/reservas'; // Cambia esto si usas un dominio distinto
 
   constructor(private http: HttpClient) {}
 
-  guardarReserva(reserva: any): Observable<any> {
-    return this.http.post(this.apiUrl, reserva);
+  crearReserva(reservaData: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/reservas`, reservaData);
   }
+ // Obtener todas las reservas
+ obtenerReservas(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.baseUrl}/reservas`);
+}
 
-  
+// (Opcional) Obtener reservas por fecha
+obtenerReservasPorFecha(fechaISO: string): Observable<any[]> {
+  return this.http.get<any[]>(`${this.baseUrl}/reservas?fecha=${fechaISO}`);
+}
+  // Puedes agregar otros métodos aquí, por ejemplo:
+  // obtenerReservas(), eliminarReserva(id), etc.
 }
