@@ -7,7 +7,7 @@ import { toZonedTime } from 'date-fns-tz';
 import { HttpClient } from '@angular/common/http';
 import { ReservaService } from '../../services/reserva.service';
 import { format, isSameDay, parseISO, addMinutes, setHours, setMinutes } from 'date-fns';
-import { EdificioService } from '../../services/edificios.service';
+import { EdificiosService } from '../../services/edificios.service';
 
 @Component({
   selector: 'app-inicio',
@@ -37,7 +37,7 @@ export class InicioComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private vehiculosService: VehiculosService,
-    private edificioService: EdificioService,
+    private edificioService: EdificiosService,
     private reservaService: ReservaService
   ) {
     

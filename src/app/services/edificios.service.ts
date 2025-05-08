@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
-export class EdificioService {
+export class EdificiosService {
   private apiUrl = 'https://lavado-backend.onrender.com/api/edificios';  // Reemplaza con la URL correcta
 
   constructor(private http: HttpClient) {}
