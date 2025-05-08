@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class EdificioService {
-  private apiUrl = 'https://lavado-backend.onrender.com/edificios';  // Reemplaza con la URL correcta
+  private apiUrl = 'https://lavado-backend.onrender.com/api/edificios';  // Reemplaza con la URL correcta
 
   constructor(private http: HttpClient) {}
 
