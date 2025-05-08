@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -16,15 +16,17 @@ export class ReservaService {
     return this.http.post(this.baseUrl, reservaData);
   }
 
-  // Obtener todas las reservas
-  obtenerReservas(): Observable<any[]> {
-    return this.http.get<any[]>(this.baseUrl);
-  }
+ 
+  obtenerHorariosDisponibles(fecha: string, edificioId: string) {
+    const params = new HttpParams()
+      .set('fecha', fecha)
+      .set('edificioId', edificioId);
 
-  // Obtener reservas por fecha (opcional)
-  obtenerReservasPorFecha(fechaISO: string): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}?fecha=${fechaISO}`);
+    return this.http.get<{ disponibles: string[] }>(`${this.baseUrl}/horarios-disponibles`, { params });
   }
+  
+  
+  
 
   // Puedes agregar aquí métodos adicionales como eliminar, actualizar, etc.
 }
