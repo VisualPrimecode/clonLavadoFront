@@ -7,6 +7,7 @@
     </li>
 
     <li *ngIf="isAuthenticated"><a routerLink="/admin-panel">Admin Panel</a></li>
+     <li *ngIf="isAuthenticated"><a routerLink="/edificios">Edificios</a></li>
     <li *ngIf="isAuthenticated"><a (click)="logout()" class="nav-link" style="cursor: pointer;">Logout</a></li>
   </ul>
 </nav>

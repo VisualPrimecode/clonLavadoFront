@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class VehiculosService {
-  private apiUrl = 'https://lavado-backend.onrender.com/vehiculos'; // https://lavado-backend.onrender.com/vehiculos   URL de tu backend
+  private apiUrl = 'http://localhost:5000/vehiculos'; // <---- cambiar cuando se actualice https://lavado-backend.onrender.com/vehiculos   URL de tu backend
 
   constructor(private http: HttpClient) {}
 
