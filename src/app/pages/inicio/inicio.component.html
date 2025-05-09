@@ -1,5 +1,6 @@
 <div class="contenedor-principal">
   <div class="card-centrada">
+
     <!-- Sección 0: Bienvenida -->
     <div *ngIf="currentStep === 0" class="bienvenida">
       <h1 class="titulo-bienvenida">¡Bienvenido!</h1>
@@ -16,8 +17,20 @@
       </div>
     </div>
 
-    <!-- Sección 1: Selección de vehículo -->
-    <div *ngIf="currentStep === 1">
+    <!-- Sección 1: Selección de servicio (anteriormente vehículos) -->
+  <!-- Lista de servicios -->
+<div *ngIf="currentStep === 1">
+  <h2>Selecciona tu servicio</h2>
+  <div *ngFor="let servicio of servicios">
+    <button class="btn-vehiculo" (click)="seleccionarServicio(servicio)">
+      {{ servicio.nombre }}
+    </button>
+  </div>
+</div>
+
+
+    <!-- Sección 2: Selección de vehículo (anteriormente servicio) -->
+    <div *ngIf="currentStep === 2">
       <h2 class="titulo">Selecciona tu tipo de vehículo:</h2>
       <div class="grid-vehiculos">
         <div *ngFor="let vehiculo of vehiculos" class="vehiculo-boton">
@@ -29,8 +42,8 @@
       </div>
     </div>
 
-    <!-- Sección 2: Selección de lavado -->
-    <div *ngIf="currentStep === 2 && tipoSeleccionado" class="seccion-lavado">
+    <!-- Sección 3: Selección de lavado -->
+    <div *ngIf="currentStep === 3 && tipoSeleccionado" class="seccion-lavado">
       <h3 class="subtitulo">Selecciona el tipo de lavado:</h3>
 
       <div class="opciones-lavado">
@@ -54,8 +67,8 @@
       </div>
     </div>
 
-    <!-- Sección 3: Datos de reserva -->
-    <div *ngIf="currentStep === 3 && opcionSeleccionada">
+    <!-- Sección 4: Datos de reserva -->
+    <div *ngIf="currentStep === 4 && opcionSeleccionada">
       <div class="formulario">
         <label class="campo">
           Patente:
@@ -70,8 +83,8 @@
       </div>
     </div>
 
-    <!-- Sección 4: Selección de fecha y hora -->
-    <div *ngIf="currentStep === 4">
+    <!-- Sección 5: Selección de fecha y hora -->
+    <div *ngIf="currentStep === 5">
       <div class="formulario">
         <label>Fecha de reserva:</label>
         <input type="date" [(ngModel)]="fechaHora" (change)="onFechaChange()" [min]="minDate" [max]="maxDate">
@@ -89,22 +102,22 @@
       </div>
     </div>
 
-    <!-- Sección 5: Resumen -->
-    <div *ngIf="currentStep === 5 && puedeMostrarResumen()">
+    <!-- Sección 6: Resumen -->
+    <div *ngIf="currentStep === 6 && puedeMostrarResumen()">
       <div class="resumen">
         <h4 class="resumen-titulo">Resumen:</h4>
         <p>Edificio: {{ edificioSeleccionado?.nombre }}</p>
-
+         <p>Servicio: {{ servicioSeleccionado?.nombre }}</p> 
         <p>Vehículo: {{ tipoSeleccionado?.tipo }}</p>
         <p>Lavado: {{ opcionSeleccionada === 'interior' ? 'Solo interior' : 'Interior + exterior' }}</p>
         <p>Patente: {{ patente }}</p>
         <p>Departamento: {{ departamento }}</p>
 
-        <p><strong>Fecha y hora seleccionada:</strong> 
+        <p>Fecha y hora seleccionada:
           {{ (fechaHora + 'T' + horaSeleccionada) | date:'dd/MM/yyyy HH:mm' }}
         </p>
 
-        <p>Total a pagar: <strong>{{ getPrecio() | currency:'CLP':'symbol':'1.0-0' }}</strong></p>
+        <p>Total a pagar: {{ getPrecio() | currency:'CLP':'symbol':'1.0-0' }}</p>
       </div>
 
       <div class="boton-reserva">
@@ -117,7 +130,7 @@
     <!-- Botones de Navegación -->
     <div class="botones-navegacion">
       <button *ngIf="currentStep > 0 && !reservaConfirmada" (click)="volver()" class="btn-volver">Volver</button>
-      <button *ngIf="currentStep < 5" (click)="siguiente()" class="btn-siguiente" [disabled]="!puedeAvanzar()">
+      <button *ngIf="currentStep < 6" (click)="siguiente()" class="btn-siguiente" [disabled]="!puedeAvanzar()">
         Siguiente
       </button>
       <!-- Visible solo si no estás en la primera sección -->

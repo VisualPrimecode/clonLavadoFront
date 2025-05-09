@@ -8,6 +8,7 @@ import { HttpClient } from '@angular/common/http';
 import { ReservaService } from '../../services/reserva.service';
 import { format, isSameDay, parseISO, addMinutes, setHours, setMinutes } from 'date-fns';
 import { EdificiosService } from '../../services/edificios.service';
+import { ServiciosService } from '../../services/servicios.service';
 
 @Component({
   selector: 'app-inicio',
@@ -33,12 +34,15 @@ export class InicioComponent implements OnInit {
   horaSeleccionada: string = '';  // Aquí se guardará la hora seleccionada
  // Aquí se guardará la hora seleccionada
   horariosDisponibles: string[] = [];
+   servicios: any[] = [];
+  servicioSeleccionado: any = null; 
 
   constructor(
     private http: HttpClient,
     private vehiculosService: VehiculosService,
     private edificioService: EdificiosService,
-    private reservaService: ReservaService
+    private reservaService: ReservaService,
+    private serviciosService: ServiciosService
   ) {
     
    }
@@ -46,6 +50,9 @@ export class InicioComponent implements OnInit {
   ngOnInit(): void {
     this.vehiculosService.getVehiculos().subscribe(data => {
       this.vehiculos = data;
+    });
+    this.serviciosService.getServicios().subscribe(data => {
+      this.servicios = data; // Guardamos los servicios obtenidos
     });
 
       // Debes cargar los horarios disponibles con fecha y edificio seleccionados
@@ -114,7 +121,12 @@ export class InicioComponent implements OnInit {
       this.actualizarHorariosDisponibles(this.fechaHora, edificio.id);
     }
   }
-  
+  seleccionarServicio(servicio: any) {
+  this.servicioSeleccionado = servicio;
+  console.log('Servicio seleccionado:', this.servicioSeleccionado);  // Verifica si se está actualizando correctamente
+}
+
+
 
   seleccionarOpcion(opcion: string) {
     this.opcionSeleccionada = opcion;
@@ -131,27 +143,35 @@ export class InicioComponent implements OnInit {
     return this.opcionSeleccionada !== null && this.patente.trim() !== '' && this.departamento.trim() !== '' && this.fechaHora.trim() !== '';
   }
 
-  confirmarReserva() {
+ confirmarReserva() {
     if (!this.puedeMostrarResumen()) {
       console.error('Faltan datos para confirmar la reserva');
+      alert('Por favor, complete todos los campos para confirmar la reserva');
       return;
     }
-  
+
     // Verifica que la hora seleccionada esté dentro de los horarios disponibles
     if (!this.horariosDisponibles.includes(this.horaSeleccionada)) {
       alert('La hora seleccionada no está disponible');
       return;
     }
-  
+
+    // Verifica que el servicio esté seleccionado
+    if (!this.servicioSeleccionado) {
+      alert('Por favor, seleccione un servicio');
+      return;
+    }
+
     // Aquí obtenemos la fecha seleccionada y la hora seleccionada
     const localDate = new Date(`${this.fechaHora}T${this.horaSeleccionada}:00`);
     const timeZone = 'America/Santiago';
     const zonedDate = toZonedTime(localDate, timeZone);
-  
-    const fechaHoraReserva = new Date(zonedDate.getTime() - zonedDate.getTimezoneOffset() * 60000);
-  
+
+    // Se omite el ajuste de la zona horaria adicional
+    const fechaHoraReserva = zonedDate;
+
     console.log('Fecha y hora ajustada a zona horaria:', fechaHoraReserva);
-  
+
     const reservaData = {
       edificioId: this.edificioSeleccionado?.id || '',
       patente: this.patente.trim(),
@@ -159,9 +179,10 @@ export class InicioComponent implements OnInit {
       tipoVehiculo: this.tipoSeleccionado?.tipo || '',
       tipoLavado: this.opcionSeleccionada === 'interior' ? 'Solo interior' : 'Interior + exterior',
       precio: this.getPrecio(),
-      fechaHora: fechaHoraReserva.toISOString()
+      fechaHora: fechaHoraReserva.toISOString(),
+      servicioId: this.servicioSeleccionado?.id || '' // Asegúrate de enviar el ID del servicio
     };
-  
+
     // Validar que todos los campos requeridos estén presentes
     for (const [key, value] of Object.entries(reservaData)) {
       if (!value) {
@@ -170,7 +191,8 @@ export class InicioComponent implements OnInit {
         return;
       }
     }
-  
+
+    // Enviar la reserva
     this.reservaService.crearReserva(reservaData).subscribe({
       next: (response) => {
         console.log('Reserva confirmada', response);
@@ -178,11 +200,11 @@ export class InicioComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error al guardar la reserva', error);
-        alert('Hubo un problema al guardar la reserva. Inténtalo nuevamente.');
+        alert('La hora seleccionada no esta disponible');
       }
     });
   }
-  
+
   
 
   cerrarToast() {
@@ -217,23 +239,37 @@ export class InicioComponent implements OnInit {
     this.reservaConfirmada = false;
   }
 
-  puedeAvanzar(): boolean {
-    switch (this.currentStep) {
-      case 0:
-        return this.edificioSeleccionado !== null;
-      case 1:
-        return this.tipoSeleccionado !== null;
-      case 2:
-        return this.opcionSeleccionada !== null;
-      case 3:
-        return this.patente.trim() !== '' &&
-          this.departamento.trim() !== '';
-      case 4:
-        return this.fechaHora.trim() !== '' && this.horaSeleccionada !== null;
-      default:
-        return false;
-    }
+ puedeAvanzar(): boolean {
+  switch (this.currentStep) {
+    case 0:
+      // Sección 0: Selección de edificio
+      return this.edificioSeleccionado !== null;
+
+    case 1:
+      // Sección 1: Selección de servicio
+      return this.servicioSeleccionado !== null; // Cambié `tipoSeleccionado` por `servicioSeleccionado`
+
+    case 2:
+      // Sección 2: Selección de vehículo
+      return this.tipoSeleccionado !== null;
+
+    case 3:
+      // Sección 3: Selección de opción de lavado
+      return this.opcionSeleccionada !== null;
+
+    case 4:
+      // Sección 4: Datos de reserva (patente y departamento)
+      return this.patente.trim() !== '' && this.departamento.trim() !== '';
+
+    case 5:
+      // Sección 5: Fecha y hora
+      return this.fechaHora.trim() !== '' && this.horaSeleccionada !== null;
+
+    default:
+      return false;
   }
+}
+
   
 
   onFechaChange() {

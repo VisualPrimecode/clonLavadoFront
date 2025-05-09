@@ -1,0 +1,19 @@
+<div class="container">
+  <h2 class="text-2xl font-bold mb-4">Reservas Registradas</h2>
+
+  <div *ngIf="reservas.length === 0" class="text-gray-500">
+    No hay reservas registradas.
+  </div>
+
+  <div *ngFor="let r of reservas" class="vehiculo-card">
+    <ul>
+      <li><strong>Edificio:</strong> {{ r.edificioNombre }} ({{ r.edificioDireccion }}, {{ r.edificioComuna }})</li>
+      <li><strong>Tipo de Vehículo:</strong> {{ r.tipoVehiculo }}</li>
+      <li><strong>Tipo de Lavado:</strong> {{ r.tipoLavado }}</li>
+      <li><strong>Departamento:</strong> {{ r.departamento }}</li>
+      <li><strong>Patente:</strong> {{ r.patente }}</li>
+      <li><strong>Fecha y Hora:</strong> {{ r.fechaHora | date:'short' }}</li>
+      <li><strong>Precio:</strong> ${{ r.precio }}</li>
+    </ul>
+  </div>
+</div>

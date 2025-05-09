@@ -1,0 +1,89 @@
+:host {
+  display: block;
+  padding-top: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  background-image: url("/assets/f2.avif");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: 'Roboto', sans-serif;
+  background-color: #f5f8fa;
+  border-radius: 8px;
+}
+
+h2 {
+  color: #5f6368;
+  font-size: 28px;
+  margin-bottom: 20px;
+  font-weight: bold;
+}
+
+.text-gray-500 {
+  color: #a1a1a1;
+}
+
+.vehiculo-card {
+  background-color: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  margin-top: 20px;
+}
+
+.vehiculo-card ul {
+  list-style: none;
+  padding: 0;
+}
+
+.vehiculo-card li {
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.vehiculo-card li:last-child {
+  border-bottom: none;
+}
+
+.vehiculo-card strong {
+  color: #5f6368;
+  font-size: 16px;
+}
+
+.vehiculo-card span {
+  color: #8bc8c4; /* Color para valores */
+  font-size: 16px;
+}
+
+.vehiculo-card li > strong {
+  display: inline-block;
+  width: 150px;
+  font-weight: 600;
+}
+
+.text-gray-500 {
+  color: #a1a1a1;
+}
+
+@media screen and (max-width: 768px) {
+  .container {
+    padding: 15px;
+  }
+
+  .vehiculo-card {
+    padding: 15px;
+  }
+
+  h2 {
+    font-size: 24px;
+  }
+}

@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class ReservaService {
 
-  private baseUrl = 'http://localhost:5000/reservas'; // <--- cambiar cuando se actualice https://lavado-backend.onrender.com/reservas
+  private baseUrl = 'https://lavado-backend.onrender.com/reservas'; // <--- cambiar cuando se actualice https://lavado-backend.onrender.com/reservas
 
   constructor(private http: HttpClient) {}
 
@@ -25,7 +25,9 @@ export class ReservaService {
     return this.http.get<{ disponibles: string[] }>(`${this.baseUrl}/horarios-disponibles`, { params });
   }
   
-  
+   getReservas(): Observable<any[]> {
+    return this.http.get<any[]>(this.baseUrl);
+  }
   
 
   // Puedes agregar aquí métodos adicionales como eliminar, actualizar, etc.

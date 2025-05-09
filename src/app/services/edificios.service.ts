@@ -6,12 +6,26 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class EdificiosService {
-  private apiUrl = 'http://localhost:5000/api/edificios';  // // <--- cambiar cuando se actualice https://lavado-backend.onrender.com/api/edificios
+  private apiUrl = 'https://lavado-backend.onrender.com/api/edificios';  // // <--- cambiar cuando se actualice https://lavado-backend.onrender.com/api/edificios
 
   constructor(private http: HttpClient) {}
 
   getEdificios(): Observable<any> {
     return this.http.get<any>(this.apiUrl);
   }
+  // Crear un nuevo edificio
+  crearEdificio(data: {
+    nombre: string;
+    direccion: string;
+    comuna: string;
+  }): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/crear`, data);
+  }
+
+  // Eliminar un edificio por ID
+  eliminarEdificio(id: string): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/${id}`);
+  }
+
 }
 

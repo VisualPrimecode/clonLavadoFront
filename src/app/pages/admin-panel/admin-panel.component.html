@@ -1,6 +1,7 @@
 <div class="container">
+    <h3>Administrar Vehiculos </h3>
   <!-- Botón para agregar vehículo -->
-  <div class="d-flex justify-content-end">
+  <div class="d-flex">
     <button class="add-vehiculo-btn" (click)="toggleForm()">Agregar Vehículo</button>
   </div>
 
@@ -34,7 +35,7 @@
         <span><strong>Tipo:</strong> {{ vehiculo.tipo }}</span> |
         <span><strong>Interior:</strong> {{ vehiculo.interior }}</span> |
         <span><strong>Interior Exterior:</strong> {{ vehiculo['interior.exterior'] }}</span>
-        <button (click)="eliminarVehiculo(vehiculo.id)" class="btn-eliminar">Eliminar</button>
+         <button (click)="eliminarVehiculo(vehiculo.id)" class="btn-eliminar">Eliminar</button>
       </li>
     </ul>
   </div>

@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class VehiculosService {
-  private apiUrl = 'http://localhost:5000/vehiculos'; // <---- cambiar cuando se actualice https://lavado-backend.onrender.com/vehiculos   URL de tu backend
+  private apiUrl = 'https://lavado-backend.onrender.com/vehiculos'; // <---- cambiar cuando se actualice https://lavado-backend.onrender.com/vehiculos   URL de tu backend
 
   constructor(private http: HttpClient) {}
 
@@ -25,7 +25,9 @@ export class VehiculosService {
   eliminarVehiculo(id: string): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
+
   
+ 
 
   
 }

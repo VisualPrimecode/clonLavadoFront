@@ -1,1 +1,43 @@
-<p>edificios works!</p>
+<div class="container">
+  <h3>Administrar Edificios</h3>
+
+  <button class="add-vehiculo-btn" (click)="toggleForm()">
+    {{ showForm ? 'Cancelar' : 'Agregar Edificio' }}
+  </button>
+
+  <div *ngIf="showForm" class="form-container">
+    <form [formGroup]="edificioForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="nombre">Nombre del edificio</label>
+        <input id="nombre" formControlName="nombre" type="text" />
+      </div>
+
+      <div class="form-group">
+        <label for="direccion">Dirección</label>
+        <input id="direccion" formControlName="direccion" type="text" />
+      </div>
+
+      <div class="form-group">
+        <label for="comuna">Comuna</label>
+        <input id="comuna" formControlName="comuna" type="text" />
+      </div>
+
+      <button type="submit" [disabled]="edificioForm.invalid" class="btn-submit">
+        Guardar Edificio
+      </button>
+    </form>
+  </div>
+
+  <div class="vehiculo-card" *ngIf="edificios.length > 0">
+    <ul>
+      <li *ngFor="let edificio of edificios">
+        <div class="flex justify-between items-center">
+          <span><strong>{{ edificio.nombre }}</strong> - {{ edificio.direccion }} ({{ edificio.comuna }})</span>
+          <button (click)="eliminarEdificio(edificio.id)"  class="btn-eliminar">Eliminar</button>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <p *ngIf="edificios.length === 0" class="text-gray-500 mt-4">No hay edificios registrados.</p>
+</div>
