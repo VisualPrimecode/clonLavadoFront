@@ -240,7 +240,8 @@ permitirSoloNumeros(event: KeyboardEvent): void {
 redirigirAWhatsapp(reserva: any) {
   const numero = '+56956835126'; // Número del administrador
   const mensaje = `Reserva confirmada\n\nDetalles de la reserva:\n\n` +
-                  `- Edificio: ${reserva.edificioId}\n` +
+                  `- Edificio: ${this.edificioSeleccionado.nombre}, ${this.edificioSeleccionado.direccion}, ${this.edificioSeleccionado.comuna}\n` +
+
                   `- Patente: ${reserva.patente}\n` +
                   `- Departamento: ${reserva.departamento}\n` +
                   `- Vehículo: ${reserva.tipoVehiculo}\n` +
