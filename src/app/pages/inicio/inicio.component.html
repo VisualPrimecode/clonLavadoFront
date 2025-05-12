@@ -9,8 +9,8 @@
       <!-- Sección de edificios -->
       <div class="grid-edificios">
         <div *ngFor="let edificio of edificios" class="edificio-boton">
-          <button class="btn-vehiculo" [ngClass]="{'seleccionado': edificio === edificioSeleccionado}" 
-                  (click)="seleccionarEdificio(edificio)">
+          <button class="btn-vehiculo" [ngClass]="{'seleccionado': edificio === edificioSeleccionado}"
+            (click)="seleccionarEdificio(edificio)">
             {{ edificio.nombre }} - {{ edificio.direccion }} - {{ edificio.comuna }}
           </button>
         </div>
@@ -18,15 +18,15 @@
     </div>
 
     <!-- Sección 1: Selección de servicio (anteriormente vehículos) -->
-  <!-- Lista de servicios -->
-<div *ngIf="currentStep === 1">
-  <h2>Selecciona tu servicio</h2>
-  <div *ngFor="let servicio of servicios">
-    <button class="btn-vehiculo" (click)="seleccionarServicio(servicio)">
-      {{ servicio.nombre }}
-    </button>
-  </div>
-</div>
+    <!-- Lista de servicios -->
+    <div *ngIf="currentStep === 1">
+      <h2>Selecciona tu servicio</h2>
+      <div *ngFor="let servicio of servicios">
+        <button class="btn-vehiculo" (click)="seleccionarServicio(servicio)">
+          {{ servicio.nombre }}
+        </button>
+      </div>
+    </div>
 
 
     <!-- Sección 2: Selección de vehículo (anteriormente servicio) -->
@@ -47,18 +47,18 @@
       <h3 class="subtitulo">Selecciona el tipo de lavado:</h3>
 
       <div class="opciones-lavado">
-        <button class="btn-lavado" [ngClass]="{'seleccionado': opcionSeleccionada === 'interior'}"
-          (click)="seleccionarOpcion('interior')">
-          Solo interior - 
-          <span *ngIf="esNumero(tipoSeleccionado.interior); else interiorPorDefinir">
-            {{ tipoSeleccionado.interior | currency:'CLP' }}
+        <button class="btn-lavado" [ngClass]="{'seleccionado': opcionSeleccionada === 'exterior'}"
+          (click)="seleccionarOpcion('exterior')">
+          Solo exterior -
+          <span *ngIf="esNumero(tipoSeleccionado.exterior); else exteriorPorDefinir">
+            {{ tipoSeleccionado.exterior | currency:'CLP' }}
           </span>
-          <ng-template #interiorPorDefinir>Por definir</ng-template>
+          <ng-template ·exteriorPorDefinir>Por definir</ng-template>
         </button>
 
         <button class="btn-lavado" [ngClass]="{'seleccionado': opcionSeleccionada === 'interior.exterior'}"
           (click)="seleccionarOpcion('interior.exterior')">
-          Interior + exterior - 
+          Interior + exterior -
           <span *ngIf="esNumero(tipoSeleccionado['interior.exterior']); else exteriorPorDefinir">
             {{ tipoSeleccionado['interior.exterior'] | currency:'CLP' }}
           </span>
@@ -80,6 +80,19 @@
           <input type="text" [(ngModel)]="departamento" class="input" [ngClass]="{'completado': departamento}"
             placeholder="Ej: 304-A">
         </label>
+      <label class="campo">
+  Teléfono:
+  <input type="text"
+         [(ngModel)]="telefono"
+         (input)="validarTelefono()"
+         (keypress)="permitirSoloNumeros($event)"
+         class="input"
+         inputmode="numeric"
+         pattern="[0-9]*"
+         placeholder="+56912345678">
+</label>
+
+
       </div>
     </div>
 
@@ -96,6 +109,7 @@
           </select>
         </div>
 
+
         <div *ngIf="horariosDisponibles.length === 0">
           <p>No hay horarios disponibles para la fecha y edificio seleccionados.</p>
         </div>
@@ -107,7 +121,7 @@
       <div class="resumen">
         <h4 class="resumen-titulo">Resumen:</h4>
         <p>Edificio: {{ edificioSeleccionado?.nombre }}</p>
-         <p>Servicio: {{ servicioSeleccionado?.nombre }}</p> 
+        <p>Servicio: {{ servicioSeleccionado?.nombre }}</p>
         <p>Vehículo: {{ tipoSeleccionado?.tipo }}</p>
         <p>Lavado: {{ opcionSeleccionada === 'interior' ? 'Solo interior' : 'Interior + exterior' }}</p>
         <p>Patente: {{ patente }}</p>

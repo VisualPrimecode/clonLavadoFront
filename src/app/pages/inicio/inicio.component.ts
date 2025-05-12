@@ -24,6 +24,8 @@ export class InicioComponent implements OnInit {
   reservaConfirmada: boolean = false;
   patente: string = '';
   minDate: string = '';
+  telefono: string = '';
+
   maxDate: string = '';
   departamento: string = '';
   fechaHora: string = ''; // Nueva propiedad para la fecha y hora de la reserva
@@ -126,7 +128,31 @@ export class InicioComponent implements OnInit {
   console.log('Servicio seleccionado:', this.servicioSeleccionado);  // Verifica si se está actualizando correctamente
 }
 
+validarTelefono(): void {
+  // Filtra cualquier cosa que no sea número
+  let soloNumeros = this.telefono.replace(/\D/g, '');
 
+  // Elimina el 569 si el usuario intenta escribirlo
+  if (soloNumeros.startsWith('569')) {
+    soloNumeros = soloNumeros.slice(3);
+  }
+
+  // Limita a 8 dígitos
+  soloNumeros = soloNumeros.slice(0, 8);
+
+  // Siempre formatea con +569
+  this.telefono = '+569' + soloNumeros;
+}
+
+permitirSoloNumeros(event: KeyboardEvent): void {
+  const charCode = event.which ? event.which : event.keyCode;
+  // Permitir solo números (0-9)
+  if (charCode < 48 || charCode > 57) {
+    event.preventDefault();
+  }
+}
+
+  
 
   seleccionarOpcion(opcion: string) {
     this.opcionSeleccionada = opcion;
@@ -134,76 +160,102 @@ export class InicioComponent implements OnInit {
 
   getPrecio(): number {
     if (!this.tipoSeleccionado || !this.opcionSeleccionada) return 0;
-    return this.opcionSeleccionada === 'interior'
-      ? this.tipoSeleccionado.interior
+    return this.opcionSeleccionada === 'exterior'
+      ? this.tipoSeleccionado.exterior
       : this.tipoSeleccionado['interior.exterior'];
   }
 
   puedeMostrarResumen(): boolean {
-    return this.opcionSeleccionada !== null && this.patente.trim() !== '' && this.departamento.trim() !== '' && this.fechaHora.trim() !== '';
+    return this.opcionSeleccionada !== null && this.patente.trim() !== '' && this.departamento.trim() !== '' && this.fechaHora.trim() !== '' &&  this.telefono.trim() !== '';
   }
 
  confirmarReserva() {
-    if (!this.puedeMostrarResumen()) {
-      console.error('Faltan datos para confirmar la reserva');
-      alert('Por favor, complete todos los campos para confirmar la reserva');
-      return;
-    }
-
-    // Verifica que la hora seleccionada esté dentro de los horarios disponibles
-    if (!this.horariosDisponibles.includes(this.horaSeleccionada)) {
-      alert('La hora seleccionada no está disponible');
-      return;
-    }
-
-    // Verifica que el servicio esté seleccionado
-    if (!this.servicioSeleccionado) {
-      alert('Por favor, seleccione un servicio');
-      return;
-    }
-
-    // Aquí obtenemos la fecha seleccionada y la hora seleccionada
-    const localDate = new Date(`${this.fechaHora}T${this.horaSeleccionada}:00`);
-    const timeZone = 'America/Santiago';
-    const zonedDate = toZonedTime(localDate, timeZone);
-
-    // Se omite el ajuste de la zona horaria adicional
-    const fechaHoraReserva = zonedDate;
-
-    console.log('Fecha y hora ajustada a zona horaria:', fechaHoraReserva);
-
-    const reservaData = {
-      edificioId: this.edificioSeleccionado?.id || '',
-      patente: this.patente.trim(),
-      departamento: this.departamento.trim(),
-      tipoVehiculo: this.tipoSeleccionado?.tipo || '',
-      tipoLavado: this.opcionSeleccionada === 'interior' ? 'Solo interior' : 'Interior + exterior',
-      precio: this.getPrecio(),
-      fechaHora: fechaHoraReserva.toISOString(),
-      servicioId: this.servicioSeleccionado?.id || '' // Asegúrate de enviar el ID del servicio
-    };
-
-    // Validar que todos los campos requeridos estén presentes
-    for (const [key, value] of Object.entries(reservaData)) {
-      if (!value) {
-        console.error(`Campo faltante: ${key}`, reservaData);
-        alert(`El campo "${key}" es obligatorio y no tiene valor.`);
-        return;
-      }
-    }
-
-    // Enviar la reserva
-    this.reservaService.crearReserva(reservaData).subscribe({
-      next: (response) => {
-        console.log('Reserva confirmada', response);
-        this.reservaConfirmada = true;
-      },
-      error: (error) => {
-        console.error('Error al guardar la reserva', error);
-        alert('La hora seleccionada no esta disponible');
-      }
-    });
+  // Verifica que todos los datos necesarios estén presentes
+  if (!this.puedeMostrarResumen()) {
+    console.error('Faltan datos para confirmar la reserva');
+    alert('Por favor, complete todos los campos para confirmar la reserva');
+    return;
   }
+
+  // Verifica que la hora seleccionada esté dentro de los horarios disponibles
+  if (!this.horariosDisponibles.includes(this.horaSeleccionada)) {
+    alert('La hora seleccionada no está disponible');
+    return;
+  }
+
+  // Verifica que el servicio esté seleccionado
+  if (!this.servicioSeleccionado) {
+    alert('Por favor, seleccione un servicio');
+    return;
+  }
+
+  // Aquí obtenemos la fecha seleccionada y la hora seleccionada
+  const localDate = new Date(`${this.fechaHora}T${this.horaSeleccionada}:00`);
+  const timeZone = 'America/Santiago';
+  const zonedDate = toZonedTime(localDate, timeZone);
+
+  // Se omite el ajuste de la zona horaria adicional
+  const fechaHoraReserva = zonedDate;
+
+  console.log('Fecha y hora ajustada a zona horaria:', fechaHoraReserva);
+
+  const reservaData = {
+    edificioId: this.edificioSeleccionado?.id || '',
+    patente: this.patente.trim(),
+    departamento: this.departamento.trim(),
+    tipoVehiculo: this.tipoSeleccionado?.tipo || '',
+    tipoLavado: this.opcionSeleccionada === 'exterior' ? 'Solo exterior' : 'Interior + exterior',
+    precio: this.getPrecio(),
+    telefono: this.telefono.trim(),
+    fechaHora: fechaHoraReserva.toISOString(),
+    servicioId: this.servicioSeleccionado?.id || '' // Asegúrate de enviar el ID del servicio
+  };
+
+  // Validar que todos los campos requeridos estén presentes
+  for (const [key, value] of Object.entries(reservaData)) {
+    if (!value) {
+      console.error(`Campo faltante: ${key}`, reservaData);
+      alert(`El campo "${key}" es obligatorio y no tiene valor.`);
+      return;
+    }
+  }
+
+  // Enviar la reserva
+  this.reservaService.crearReserva(reservaData).subscribe({
+    next: (response) => {
+      console.log('Reserva confirmada', response);
+      this.reservaConfirmada = true;
+
+      // Redirigir a WhatsApp con los detalles de la reserva
+      this.redirigirAWhatsapp(reservaData);
+    },
+    error: (error) => {
+      console.error('Error al guardar la reserva', error);
+      alert('La hora seleccionada no está disponible');
+    }
+  });
+}
+
+// Función para redirigir a WhatsApp
+redirigirAWhatsapp(reserva: any) {
+  const numero = '+56956835126'; // Número del administrador
+  const mensaje = `Reserva confirmada\n\nDetalles de la reserva:\n\n` +
+                  `- Edificio: ${reserva.edificioId}\n` +
+                  `- Patente: ${reserva.patente}\n` +
+                  `- Departamento: ${reserva.departamento}\n` +
+                  `- Vehículo: ${reserva.tipoVehiculo}\n` +
+                  `- Tipo de lavado: ${reserva.tipoLavado}\n` +
+                  `- Precio: ${reserva.precio}\n` +
+                  `- Teléfono: ${reserva.telefono}\n` +
+                  `- Fecha y hora: ${new Date(reserva.fechaHora).toLocaleString()}\n\n` +
+                  `¡Gracias por usar nuestro servicio!`;
+
+  // Crear el enlace de WhatsApp
+  const enlace = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+
+  // Redirigir al enlace de WhatsApp
+  window.open(enlace, '_blank');
+}
 
   
 
@@ -235,6 +287,7 @@ export class InicioComponent implements OnInit {
     this.patente = '';
     this.departamento = '';
     this.fechaHora = '';
+    this.telefono = ''; 
     this.horaSeleccionada = '';
     this.reservaConfirmada = false;
   }
@@ -259,7 +312,7 @@ export class InicioComponent implements OnInit {
 
     case 4:
       // Sección 4: Datos de reserva (patente y departamento)
-      return this.patente.trim() !== '' && this.departamento.trim() !== '';
+      return this.patente.trim() !== '' && this.departamento.trim() !== ''&& this.telefono.trim() !== '';
 
     case 5:
       // Sección 5: Fecha y hora
