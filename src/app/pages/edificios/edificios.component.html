@@ -1,10 +1,12 @@
 <div class="container">
   <h3>Administrar Edificios</h3>
 
+  <!-- Botón para mostrar/ocultar formulario de edificio -->
   <button class="add-vehiculo-btn" (click)="toggleForm()">
     {{ showForm ? 'Cancelar' : 'Agregar Edificio' }}
   </button>
 
+  <!-- Formulario de edificio -->
   <div *ngIf="showForm" class="form-container">
     <form [formGroup]="edificioForm" (ngSubmit)="onSubmit()">
       <div class="form-group">
@@ -28,16 +30,89 @@
     </form>
   </div>
 
+  <!-- Lista de edificios -->
   <div class="vehiculo-card" *ngIf="edificios.length > 0">
     <ul>
       <li *ngFor="let edificio of edificios">
         <div class="flex justify-between items-center">
           <span><strong>{{ edificio.nombre }}</strong> - {{ edificio.direccion }} ({{ edificio.comuna }})</span>
-          <button (click)="eliminarEdificio(edificio.id)"  class="btn-eliminar">Eliminar</button>
+          <button (click)="eliminarEdificio(edificio.id)" class="btn-eliminar">Eliminar</button>
         </div>
       </li>
     </ul>
   </div>
 
   <p *ngIf="edificios.length === 0" class="text-gray-500 mt-4">No hay edificios registrados.</p>
+
+  <!-- Asignar horarios -->
+  <div class="form-container mt-5">
+    <h4>Asignar Horarios</h4>
+
+    <!-- Seleccionar edificio -->
+    <div class="form-group">
+      <label for="edificio">Seleccionar edificio</label>
+      <select id="edificio" [(ngModel)]="horarioData.idEdificio" class="form-control">
+        <option *ngFor="let e of edificios" [value]="e.id">{{ e.nombre }}</option>
+      </select>
+    </div>
+
+    <!-- Fecha -->
+    <div class="form-group">
+      <label for="fecha">Fecha</label>
+      <input id="fecha" type="date" [(ngModel)]="horarioData.fecha" class="form-control" />
+    </div>
+
+    <!-- Estado del día -->
+    <div class="form-group">
+      <label for="estado">Estado del día</label>
+      <select id="estado" [(ngModel)]="horarioData.estado" class="form-control">
+        <option value="disponible">Disponible</option>
+        <option value="no_disponible">No disponible</option>
+      </select>
+    </div>
+
+    <!-- Botón para consultar horarios -->
+    <button class="btn btn-info mt-3" (click)="consultarHorarios()">Ver horarios guardados</button>
+
+    <!-- Mostrar horarios guardados -->
+    <div *ngIf="horariosConsultados.length > 0" class="mt-4 horarios-resultados">
+      <h4>Todos los Horarios Guardados</h4>
+
+      <div *ngFor="let h of horariosConsultados" class="mb-3 border p-2 rounded">
+        <strong>📅 Fecha:</strong> {{ h.fecha }}<br />
+        <strong>📌 Estado:</strong> {{ h.estado }}
+
+        <ul class="mt-2">
+          <li *ngFor="let item of h.horariosDisponibles">
+            🕒 {{ item.hora }} - {{ item.disponible ? '✅ Disponible' : '❌ No disponible' }}
+          </li>
+        </ul>
+        <button class="btn btn-warning btn-sm me-2" (click)="editarHorarioExistente(h)" >Editar</button>
+        <button class="btn btn-danger btn-sm" (click)="eliminarHorarioPorFecha(h.fecha)" >Eliminar</button>
+
+      </div>
+    </div>
+
+    <!-- Mensaje si no hay horarios -->
+    <p *ngIf="horariosConsultados.length === 0" class="mt-3 text-muted">
+      No hay horarios registrados para este edificio.
+    </p>
+
+    <!-- Horarios disponibles para asignar -->
+    <div class="form-group">
+      <label>Horarios Disponibles</label>
+      <div *ngFor="let h of horarioData.horariosDisponibles; let i = index" class="horario-item">
+        <input [(ngModel)]="h.hora" placeholder="HH:MM" class="form-control-sm" />
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="h.disponible" />
+          Disponible
+        </label>
+        <button class="btn btn-danger btn-sm" (click)="eliminarHorario(i)">Borrar horario</button>
+      </div>
+      <button class="btn btn-secondary mt-2" (click)="agregarHorario()">Agregar horario</button>
+    </div>
+
+    <!-- Guardar -->
+    <button class="btn btn-primary" (click)="guardarHorario()">Guardar horario</button>
+  </div>
 </div>

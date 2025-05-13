@@ -151,4 +151,11 @@ h3 {
     background-color: #a93226;
     transform: scale(1);
   }
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 }
