@@ -6,12 +6,18 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class ServiciosService {
-  private apiUrl = 'http://localhost:5000/servicios'; // URL de tu backend
+
+  private apiUrl = 'http://localhost:5000';  // Cambiar según la URL de tu backend
 
   constructor(private http: HttpClient) { }
 
-  // Método para obtener los servicios
-  getServicios(): Observable<any[]> {
-    return this.http.get<any[]>(this.apiUrl);
+  // Obtener las categorías
+  getCategorias(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/categorias`);
+  }
+
+  // Crear un servicio
+  crearServicio(servicio: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/servicios`, servicio);
   }
 }

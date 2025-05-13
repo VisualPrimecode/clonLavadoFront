@@ -1,0 +1,31 @@
+<div class="container">
+  <h2>Categorías</h2>
+
+  <!-- Formulario de crear o editar -->
+  <form (ngSubmit)="categoriaEditando ? editarCategoria(categoriaSeleccionada?.id!) : crearCategoria()">
+    <div>
+      <label for="nombre">Nombre de la categoría:</label>
+      <input id="nombre" [(ngModel)]="nombre" name="nombre" required />
+    </div>
+
+    <div>
+      <label for="tipos">Tipos (separados por coma):</label>
+      <input id="tipos" [(ngModel)]="tiposInput" name="tipos" (blur)="actualizarTiposDesdeInput()" placeholder="Ej: SUV, Sedan, Hatchback" />
+    </div>
+
+    <button type="submit">{{ categoriaEditando ? 'Actualizar' : 'Crear' }}</button>
+    <button type="button" *ngIf="categoriaEditando" (click)="cancelarEdicion()">Cancelar</button>
+  </form>
+
+  <hr />
+
+  <!-- Lista de categorías -->
+  <div *ngFor="let categoria of categorias" class="categoria-card">
+    <h3>{{ categoria.nombre }}</h3>
+    <ul>
+      <li *ngFor="let tipo of categoria.tipos">{{ tipo }}</li>
+    </ul>
+    <button (click)="seleccionarCategoria(categoria)">Editar</button>
+    <button (click)="eliminarCategoria(categoria.id)">Eliminar</button>
+  </div>
+</div>

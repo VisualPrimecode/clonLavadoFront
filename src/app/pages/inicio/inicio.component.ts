@@ -1,6 +1,6 @@
 // inicio.component.ts
 import { Component, OnInit } from '@angular/core';
-import { VehiculosService } from '../../services/vehiculos.service';
+
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { toZonedTime } from 'date-fns-tz';
@@ -8,7 +8,7 @@ import { HttpClient } from '@angular/common/http';
 import { ReservaService } from '../../services/reserva.service';
 import { format, isSameDay, parseISO, addMinutes, setHours, setMinutes } from 'date-fns';
 import { EdificiosService } from '../../services/edificios.service';
-import { ServiciosService } from '../../services/servicios.service';
+
 
 @Component({
   selector: 'app-inicio',
@@ -41,22 +41,16 @@ export class InicioComponent implements OnInit {
 
   constructor(
     private http: HttpClient,
-    private vehiculosService: VehiculosService,
+
     private edificioService: EdificiosService,
     private reservaService: ReservaService,
-    private serviciosService: ServiciosService
+   
   ) {
     
    }
 
   ngOnInit(): void {
-    this.vehiculosService.getVehiculos().subscribe(data => {
-      this.vehiculos = data;
-    });
-    this.serviciosService.getServicios().subscribe(data => {
-      this.servicios = data; // Guardamos los servicios obtenidos
-    });
-
+   
       // Debes cargar los horarios disponibles con fecha y edificio seleccionados
   if (this.fechaHora && this.edificioSeleccionado) {
     this.actualizarHorariosDisponibles(this.fechaHora, this.edificioSeleccionado.id);

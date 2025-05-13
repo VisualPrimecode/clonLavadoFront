@@ -1,84 +1,106 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { VehiculosService } from '../../services/vehiculos.service'; // Asegúrate de importar el servicio
 import { CommonModule } from '@angular/common';
+import { ServiciosService } from '../../services/servicios.service';
+import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-admin-panel',
   standalone: true,
-  imports: [ReactiveFormsModule,CommonModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './admin-panel.component.html',
   styleUrls: ['./admin-panel.component.scss']
 })
 export class AdminPanelComponent implements OnInit {
-  vehiculoForm!: FormGroup;
-  showForm = false;
+  servicioForm: FormGroup;
+  categorias: any[] = [];
+  tiposDisponibles: string[] = [];
 
-  vehiculos: any[] = [];  // Array para almacenar los vehículos
-
-  constructor(private fb: FormBuilder, private vehiculosService: VehiculosService) {}
+  constructor(
+    private fb: FormBuilder,
+    private serviciosService: ServiciosService
+  ) {
+    this.servicioForm = this.fb.group({
+      categoria: ['', Validators.required],
+      nombre: ['', Validators.required],
+      subservicios: this.fb.array([])
+    });
+  }
 
   ngOnInit(): void {
-    // Crear formulario reactivo
-    this.vehiculoForm = this.fb.group({
-      tipo: ['', Validators.required],
-      interior: ['', [Validators.required, Validators.min(0)]],
-      interiorExterior: ['', [Validators.required, Validators.min(0)]]
-     
+    this.cargarCategorias();
+  }
+
+  get subservicios(): FormArray {
+    return this.servicioForm.get('subservicios') as FormArray;
+  }
+
+  cargarCategorias(): void {
+    this.serviciosService.getCategorias().subscribe({
+      next: (data) => {
+        this.categorias = data;
+      },
+      error: (error) => {
+        console.error('Error cargando categorías:', error);
+      }
+    });
+  }
+
+ onCategoriaChange(event: Event): void {
+  const selectElement = event.target as HTMLSelectElement;
+  const categoriaId = selectElement.value;  // Utilizamos la propiedad 'value' del select
+  const categoria = this.categorias.find(c => c.id === categoriaId);
+  this.tiposDisponibles = categoria ? categoria.tipos : [];
+  // Limpiar subservicios al cambiar categoría
+  this.subservicios.clear();
+}
+
+
+
+  agregarSubservicio(): void {
+    if (this.tiposDisponibles.length === 0) {
+      alert('Primero seleccione una categoría');
+      return;
+    }
+
+    const preciosArray = this.fb.array(
+      this.tiposDisponibles.map(tipo => this.fb.group({
+        tipoVehiculo: [tipo],
+        precio: [0, [Validators.required, Validators.min(1)]]
+      }))
+    );
+
+    const subservicioGroup = this.fb.group({
+      nombre: ['', Validators.required],
+      precios: preciosArray
     });
 
-    // Cargar los vehículos desde el servicio
-    this.cargarVehiculos();
+    this.subservicios.push(subservicioGroup);
   }
 
-  cargarVehiculos(): void {
-    this.vehiculosService.getVehiculos().subscribe(
-      (data) => {
-        this.vehiculos = data;  // Asignar la respuesta a la variable vehiculos
-      },
-      (error) => {
-        console.error('Error al cargar los vehículos:', error);
-      }
-    );
-  }
-  toggleForm() {
-    this.showForm = !this.showForm;
+  eliminarSubservicio(index: number): void {
+    this.subservicios.removeAt(index);
   }
 
+  // Método para manejar el envío del formulario
   onSubmit(): void {
-    if (this.vehiculoForm.valid) {
-      const { tipo, interior, interiorExterior } = this.vehiculoForm.value;
+    if (this.servicioForm.valid) {
+      const servicioData = this.servicioForm.value;
+      console.log('Servicio preparado para enviar:', servicioData);
 
-      const nuevoVehiculo = {
-        tipo,
-        interior,
-        'interior.exterior': interiorExterior
-      };
-
-      this.vehiculosService.crearVehiculo(nuevoVehiculo).subscribe(
-        (response) => {
-          console.log('Vehículo creado correctamente:', response);
-          this.cargarVehiculos(); // Recargar la lista de vehículos después de crear uno nuevo
-          this.vehiculoForm.reset(); // Limpiar el formulario
+      this.serviciosService.crearServicio(servicioData).subscribe({
+        next: (response) => {
+          console.log('Servicio creado con éxito:', response);
+          this.servicioForm.reset();
+          this.subservicios.clear();
+          this.tiposDisponibles = [];
         },
-        (error) => {
-          console.error('Error al crear el vehículo:', error);
+        error: (error) => {
+          console.error('Error al crear servicio:', error);
         }
-      );
-
-      this.showForm = false;
+      });
+    } else {
+      this.servicioForm.markAllAsTouched();
     }
   }
-  eliminarVehiculo(id: string) {
-    this.vehiculosService.eliminarVehiculo(id).subscribe({
-      next: () => {
-        console.log('Vehículo eliminado');
-        this.cargarVehiculos(); // recarga la lista actualizada
-      },
-      error: (err) => {
-        console.error('Error al eliminar el vehículo:', err);
-      }
-    });
-  }
-  
+
 }
