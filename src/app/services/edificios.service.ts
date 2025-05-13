@@ -27,5 +27,30 @@ export class EdificiosService {
     return this.http.delete<any>(`${this.apiUrl}/${id}`);
   }
 
+
+  
+  crearOActualizarHorario(id: string, data: {
+  fecha: string;
+  horariosDisponibles: { hora: string; disponible: boolean }[];
+  estado: string;
+}): Observable<any> {
+  return this.http.post<any>(`${this.apiUrl}/${id}/horarios`, data);
+}
+
+
+  getHorariosPorFecha(id: string, fecha: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/${id}/horarios/${fecha}`);
+  }
+
+
+  getTodosLosHorarios(id: string): Observable<any> {
+  return this.http.get<any>(`${this.apiUrl}/${id}/horarios`);
+}
+
+
+  eliminarHorarioPorFecha(id: string, fecha: string) : Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/${id}/horarios/${fecha}`);
+  }
+
 }
 
