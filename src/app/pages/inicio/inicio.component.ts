@@ -1,14 +1,9 @@
-// inicio.component.ts
-import { Component, OnInit } from '@angular/core';
-
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { toZonedTime } from 'date-fns-tz';
-import { HttpClient } from '@angular/common/http';
-import { ReservaService } from '../../services/reserva.service';
-import { format, isSameDay, parseISO, addMinutes, setHours, setMinutes } from 'date-fns';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ServiciosService } from '../../services/servicios.service';
 import { EdificiosService } from '../../services/edificios.service';
-
+import { HttpClient } from '@angular/common/http';
+import { Component, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-inicio',
@@ -18,313 +13,273 @@ import { EdificiosService } from '../../services/edificios.service';
   styleUrls: ['./inicio.component.scss']
 })
 export class InicioComponent implements OnInit {
-  vehiculos: any[] = [];
-  tipoSeleccionado: any = null;
-  opcionSeleccionada: string | null = null;
-  reservaConfirmada: boolean = false;
-  patente: string = '';
-  minDate: string = '';
-  telefono: string = '';
-
-  maxDate: string = '';
-  departamento: string = '';
-  fechaHora: string = ''; // Nueva propiedad para la fecha y hora de la reserva
-  reservasExistentes: any[] = [];
   edificios: any[] = [];
-  edificioSeleccionado: any = null;
-  currentStep = 0;
-  horaSeleccionada: string = '';  // Aquí se guardará la hora seleccionada
- // Aquí se guardará la hora seleccionada
-  horariosDisponibles: string[] = [];
-   servicios: any[] = [];
-  servicioSeleccionado: any = null; 
+  servicios: any[] = [];
+  servicioSeleccionado: any = null;
+  tiposVehiculoUnicos: string[] = [];
+  tipoVehiculoSeleccionado: string | null = null;
+  subserviciosFiltrados: any[] = [];
+ currentSection = 1;
+  horariosDisponibles: any[] = [];
+  cargandoHorarios: boolean = false;
+  mensaje: string = '';
+    seleccionadoEdificioId: string | null = null;
+
+  reserva: any = {
+    edificioId: '',
+    servicioId: '',
+    tipoVehiculo: '',
+    subservicioId: '',
+    patente: '',
+    departamento: '',
+    fecha: '',
+    hora: ''
+  };
+
+  private apiUrl = 'http://localhost:5000/reservas'; // Corregido aquí
 
   constructor(
-    private http: HttpClient,
-
-    private edificioService: EdificiosService,
-    private reservaService: ReservaService,
-   
-  ) {
-    
-   }
+    private edificiosService: EdificiosService,
+    private serviciosService: ServiciosService,
+    private http: HttpClient
+  ) {}
 
   ngOnInit(): void {
-   
-      // Debes cargar los horarios disponibles con fecha y edificio seleccionados
-  if (this.fechaHora && this.edificioSeleccionado) {
-    this.actualizarHorariosDisponibles(this.fechaHora, this.edificioSeleccionado.id);
+    this.obtenerEdificios();
+    this.obtenerServicios();
   }
 
-    const hoy = new Date();
-    this.minDate = hoy.toISOString().split('T')[0];
-
-    const max = new Date();
-    max.setDate(hoy.getDate() + 2);
-    this.maxDate = max.toISOString().split('T')[0];
-
-   
-    
-    this.cargarEdificios();
-  }
-
-  actualizarHorariosDisponibles(fechaSeleccionada: string, edificioId: string) {
-    this.reservaService.obtenerHorariosDisponibles(fechaSeleccionada, edificioId)
-      .subscribe(
-        (response) => {
-          // Asegúrate de que los horarios sean válidos para todo el día
-          this.horariosDisponibles = response.disponibles;
-  
-          // Verifica si los horarios tienen tanto mañana como tarde, si no, avísales
-          if (this.horariosDisponibles.length === 0) {
-            console.log('No hay horarios disponibles para este día');
-          } else {
-            console.log('Horarios disponibles:', this.horariosDisponibles);
-          }
-        },
-        (error) => {
-          console.error('Error al obtener horarios disponibles', error);
-          this.horariosDisponibles = []; // En caso de error, limpiar
-        }
-      );
-  }
-  
-  
-  
-
-  seleccionarTipo(tipo: any) {
-    this.tipoSeleccionado = tipo;
-    this.opcionSeleccionada = null;
-    this.patente = '';
-    this.departamento = '';
-  }
-
-  cargarEdificios(): void {
-    this.edificioService.getEdificios().subscribe(
-      (data) => {
-        this.edificios = data;
-      },
+  obtenerServicios(): void {
+    this.serviciosService.obtenerServicios().subscribe(
+      (data) => this.servicios = data,
       (error) => {
-        console.error('Error al cargar los edificios:', error);
+        console.error('Error al obtener servicios', error);
+        this.mensaje = 'Error al cargar servicios';
       }
     );
   }
 
-  seleccionarEdificio(edificio: any): void {
-    this.edificioSeleccionado = edificio;
-    // Actualizar los horarios disponibles cada vez que se seleccione un edificio
-    if (this.fechaHora) {
-      this.actualizarHorariosDisponibles(this.fechaHora, edificio.id);
+  obtenerEdificios(): void {
+    this.edificiosService.getEdificios().subscribe(
+      (data) => {
+        if (Array.isArray(data)) {
+          this.edificios = data;
+        } else {
+          this.edificios = [];
+        }
+      },
+      (error) => {
+        console.error('Error al obtener edificios:', error);
+        this.mensaje = 'Error al cargar edificios';
+        this.edificios = [];
+      }
+    );
+  }
+
+  onEdificioSeleccionado(edificioId: string): void {
+  this.seleccionadoEdificioId = edificioId;
+  this.reserva.edificioId = edificioId;
+  this.obtenerHorariosDisponibles();
+}
+
+
+  seleccionarFecha(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input?.value) {
+      this.reserva.fecha = input.value;
+      this.obtenerHorariosDisponibles();
     }
   }
-  seleccionarServicio(servicio: any) {
-  this.servicioSeleccionado = servicio;
-  console.log('Servicio seleccionado:', this.servicioSeleccionado);  // Verifica si se está actualizando correctamente
+
+  obtenerHorariosDisponibles(): void {
+    if (this.reserva.edificioId && this.reserva.fecha) {
+      this.cargandoHorarios = true;
+      this.edificiosService.getHorariosPorFecha(this.reserva.edificioId, this.reserva.fecha).subscribe(
+        (response) => {
+          this.horariosDisponibles = response.horariosDisponibles?.filter((h: any) => h.disponible) || [];
+          this.cargandoHorarios = false;
+        },
+        (error) => {
+          console.error('Error al obtener horarios', error);
+          this.horariosDisponibles = [];
+          this.cargandoHorarios = false;
+        }
+      );
+    } else {
+      this.horariosDisponibles = [];
+    }
+  }
+
+  seleccionarHorario(hora: string): void {
+    this.reserva.hora = hora;
+  }
+
+  seleccionarServicio(servicio: any): void {
+    this.servicioSeleccionado = servicio;
+    this.reserva.servicioId = servicio.id;
+    this.filtrarTiposVehiculo();
+  }
+  nextSection() {
+  if (this.validarSeccion(this.currentSection)) {
+    this.currentSection++;
+  } else {
+    this.mensaje = 'Por favor, complete los campos requeridos antes de continuar.';
+  }
 }
 
-validarTelefono(): void {
-  // Filtra cualquier cosa que no sea número
-  let soloNumeros = this.telefono.replace(/\D/g, '');
-
-  // Elimina el 569 si el usuario intenta escribirlo
-  if (soloNumeros.startsWith('569')) {
-    soloNumeros = soloNumeros.slice(3);
-  }
-
-  // Limita a 8 dígitos
-  soloNumeros = soloNumeros.slice(0, 8);
-
-  // Siempre formatea con +569
-  this.telefono = '+569' + soloNumeros;
-}
-
-permitirSoloNumeros(event: KeyboardEvent): void {
-  const charCode = event.which ? event.which : event.keyCode;
-  // Permitir solo números (0-9)
-  if (charCode < 48 || charCode > 57) {
-    event.preventDefault();
+validarSeccion(seccion: number): boolean {
+  switch (seccion) {
+    case 1:
+      return !!this.reserva.edificioId;
+    case 2:
+      return !!this.reserva.servicioId;
+    case 3:
+      return !!this.reserva.tipoVehiculo;
+    case 4:
+      return !!this.reserva.subservicioId;
+    case 5:
+      return this.reserva.patente.trim() !== '' && this.reserva.departamento.trim() !== '';
+    case 6:
+      return !!this.reserva.fecha && !!this.reserva.hora;
+    default:
+      return true;
   }
 }
 
-  
 
-  seleccionarOpcion(opcion: string) {
-    this.opcionSeleccionada = opcion;
+
+  filtrarTiposVehiculo(): void {
+    const tiposSet = new Set<string>();
+    this.servicioSeleccionado.subservicios.forEach((sub: any) => {
+      sub.precios.forEach((precio: any) => tiposSet.add(precio.tipoVehiculo));
+    });
+    this.tiposVehiculoUnicos = Array.from(tiposSet);
+    this.tipoVehiculoSeleccionado = null;
+    this.subserviciosFiltrados = [];
   }
 
-  getPrecio(): number {
-    if (!this.tipoSeleccionado || !this.opcionSeleccionada) return 0;
-    return this.opcionSeleccionada === 'exterior'
-      ? this.tipoSeleccionado.exterior
-      : this.tipoSeleccionado['interior.exterior'];
+  seleccionarTipoVehiculo(tipo: string): void {
+    this.tipoVehiculoSeleccionado = tipo;
+    this.reserva.tipoVehiculo = tipo;
+    this.filtrarSubserviciosPorTipoVehiculo();
   }
 
-  puedeMostrarResumen(): boolean {
-    return this.opcionSeleccionada !== null && this.patente.trim() !== '' && this.departamento.trim() !== '' && this.fechaHora.trim() !== '' &&  this.telefono.trim() !== '';
+  filtrarSubserviciosPorTipoVehiculo(): void {
+    this.subserviciosFiltrados = this.servicioSeleccionado.subservicios.flatMap((sub: any) =>
+      sub.precios
+        .filter((precio: any) => precio.tipoVehiculo === this.tipoVehiculoSeleccionado)
+        .map((precio: any) => ({
+          subservicioId: sub.id,
+          subservicioNombre: sub.nombre,
+          precio: precio.precio
+        }))
+    );
   }
 
- confirmarReserva() {
-  // Verifica que todos los datos necesarios estén presentes
-  if (!this.puedeMostrarResumen()) {
-    console.error('Faltan datos para confirmar la reserva');
-    alert('Por favor, complete todos los campos para confirmar la reserva');
+  seleccionarSubservicio(subservicio: any): void {
+    this.reserva.subservicioId = subservicio.subservicioId;
+    this.reserva.subservicioNombre = subservicio.subservicioNombre;
+    this.reserva.precio = subservicio.precio;
+  }
+hacerReserva(): void {
+  this.mensaje = '';
+
+  if (!this.validarReserva()) {
+    this.mensaje = 'Por favor, complete todos los campos';
     return;
   }
 
-  // Verifica que la hora seleccionada esté dentro de los horarios disponibles
-  if (!this.horariosDisponibles.includes(this.horaSeleccionada)) {
-    alert('La hora seleccionada no está disponible');
-    return;
-  }
+  const fechaHoraISO = `${this.reserva.fecha}T${this.reserva.hora}:00`;
 
-  // Verifica que el servicio esté seleccionado
-  if (!this.servicioSeleccionado) {
-    alert('Por favor, seleccione un servicio');
-    return;
-  }
-
-  // Aquí obtenemos la fecha seleccionada y la hora seleccionada
-  const localDate = new Date(`${this.fechaHora}T${this.horaSeleccionada}:00`);
-  const timeZone = 'America/Santiago';
-  const zonedDate = toZonedTime(localDate, timeZone);
-
-  // Se omite el ajuste de la zona horaria adicional
-  const fechaHoraReserva = zonedDate;
-
-  console.log('Fecha y hora ajustada a zona horaria:', fechaHoraReserva);
-
-  const reservaData = {
-    edificioId: this.edificioSeleccionado?.id || '',
-    patente: this.patente.trim(),
-    departamento: this.departamento.trim(),
-    tipoVehiculo: this.tipoSeleccionado?.tipo || '',
-    tipoLavado: this.opcionSeleccionada === 'exterior' ? 'Solo exterior' : 'Interior + exterior',
-    precio: this.getPrecio(),
-    telefono: this.telefono.trim(),
-    fechaHora: fechaHoraReserva.toISOString(),
-    servicioId: this.servicioSeleccionado?.id || '' // Asegúrate de enviar el ID del servicio
+  const data = {
+    edificioId: this.reserva.edificioId,
+    servicioId: this.reserva.servicioId,
+    tipoVehiculo: this.reserva.tipoVehiculo,
+    subservicioId: this.reserva.subservicioId,
+    patente: this.reserva.patente,
+    departamento: this.reserva.departamento,
+    fechaHora: fechaHoraISO
   };
 
-  // Validar que todos los campos requeridos estén presentes
-  for (const [key, value] of Object.entries(reservaData)) {
-    if (!value) {
-      console.error(`Campo faltante: ${key}`, reservaData);
-      alert(`El campo "${key}" es obligatorio y no tiene valor.`);
-      return;
-    }
-  }
+  this.http.post<any>(this.apiUrl, data).subscribe(
+    (response) => {
+      this.mensaje = 'Reserva realizada exitosamente';
+      console.log('Reserva exitosa:', response);
 
-  // Enviar la reserva
-  this.reservaService.crearReserva(reservaData).subscribe({
-    next: (response) => {
-      console.log('Reserva confirmada', response);
-      this.reservaConfirmada = true;
+      // Redirigir a WhatsApp
+      const mensajeWhatsapp = this.generarMensajeWhatsapp();
+      const numeroWhatsapp = '56967036404'; // Tu número en formato internacional sin "+" ni espacios
+      const url = `https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(mensajeWhatsapp)}`;
 
-      // Redirigir a WhatsApp con los detalles de la reserva
-      this.redirigirAWhatsapp(reservaData);
+      window.open(url, '_blank');
+
+      this.limpiarFormulario();
     },
-    error: (error) => {
-      console.error('Error al guardar la reserva', error);
-      alert('La hora seleccionada no está disponible');
+    (error) => {
+      this.mensaje = error.error?.message || 'Error al hacer la reserva';
+      console.error('Error en reserva:', error);
     }
-  });
+  );
 }
 
-// Función para redirigir a WhatsApp
-redirigirAWhatsapp(reserva: any) {
-  const numero = '+56956835126'; // Número del administrador
-  const mensaje = `Reserva confirmada\n\nDetalles de la reserva:\n\n` +
-                  `- Edificio: ${this.edificioSeleccionado.nombre}, ${this.edificioSeleccionado.direccion}, ${this.edificioSeleccionado.comuna}\n` +
-
-                  `- Patente: ${reserva.patente}\n` +
-                  `- Departamento: ${reserva.departamento}\n` +
-                  `- Vehículo: ${reserva.tipoVehiculo}\n` +
-                  `- Tipo de lavado: ${reserva.tipoLavado}\n` +
-                  `- Precio: ${reserva.precio}\n` +
-                  `- Teléfono: ${reserva.telefono}\n` +
-                  `- Fecha y hora: ${new Date(reserva.fechaHora).toLocaleString()}\n\n` +
-                  `¡Gracias por usar nuestro servicio!`;
-
-  // Crear el enlace de WhatsApp
-  const enlace = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
-
-  // Redirigir al enlace de WhatsApp
-  window.open(enlace, '_blank');
+generarMensajeWhatsapp(): string {
+  const resumen = this.getResumen();
+  return `Hola, deseo confirmar mi reserva:
+- Edificio: ${resumen.edificioNombre}
+- Servicio: ${resumen.servicioNombre}
+- Subservicio: ${resumen.subservicioNombre}
+- Tipo: ${resumen.tipoVehiculo}
+- Patente: ${resumen.patente}
+- Departamento: ${resumen.departamento}
+- Fecha: ${resumen.fecha}
+- Hora: ${resumen.hora}
+- Precio: $${resumen.precio}`;
 }
 
-  
-
-  cerrarToast() {
-    this.reservaConfirmada = false;
-    this.currentStep = 0;
+  validarReserva(): boolean {
+    const { edificioId, servicioId, tipoVehiculo, subservicioId, patente, departamento, fecha, hora } = this.reserva;
+    return edificioId && servicioId && tipoVehiculo && subservicioId && patente && departamento && fecha && hora;
   }
 
-  esNumero(valor: any): boolean {
-    return !isNaN(parseFloat(valor)) && isFinite(valor);
+  limpiarFormulario(): void {
+    this.reserva = {
+      edificioId: '',
+      servicioId: '',
+      tipoVehiculo: '',
+      subservicioId: '',
+      patente: '',
+      departamento: '',
+      fecha: '',
+      hora: ''
+    };
+    this.servicioSeleccionado = null;
+    this.tipoVehiculoSeleccionado = null;
+    this.tiposVehiculoUnicos = [];
+    this.subserviciosFiltrados = [];
+    this.horariosDisponibles = [];
   }
-
-  volver() {
-    if (this.currentStep > 0) {
-      this.currentStep--;
-    }
-  }
-
-  siguiente() {
-    if (this.puedeAvanzar()) {
-      this.currentStep++;
-    }
-  }
-
-  irAlInicio() {
-    this.currentStep = 0;
-    this.tipoSeleccionado = null;
-    this.opcionSeleccionada = '';
-    this.patente = '';
-    this.departamento = '';
-    this.fechaHora = '';
-    this.telefono = ''; 
-    this.horaSeleccionada = '';
-    this.reservaConfirmada = false;
-  }
-
- puedeAvanzar(): boolean {
-  switch (this.currentStep) {
-    case 0:
-      // Sección 0: Selección de edificio
-      return this.edificioSeleccionado !== null;
-
-    case 1:
-      // Sección 1: Selección de servicio
-      return this.servicioSeleccionado !== null; // Cambié `tipoSeleccionado` por `servicioSeleccionado`
-
-    case 2:
-      // Sección 2: Selección de vehículo
-      return this.tipoSeleccionado !== null;
-
-    case 3:
-      // Sección 3: Selección de opción de lavado
-      return this.opcionSeleccionada !== null;
-
-    case 4:
-      // Sección 4: Datos de reserva (patente y departamento)
-      return this.patente.trim() !== '' && this.departamento.trim() !== ''&& this.telefono.trim() !== '';
-
-    case 5:
-      // Sección 5: Fecha y hora
-      return this.fechaHora.trim() !== '' && this.horaSeleccionada !== null;
-
-    default:
-      return false;
+  getResumen(): any {
+  return {
+    edificioNombre: this.edificios.find(e => e.id === this.reserva.edificioId)?.nombre || '',
+    servicioNombre: this.servicios.find(s => s.id === this.reserva.servicioId)?.nombre || '',
+    subservicioNombre: this.reserva.subservicioNombre || '',
+    tipoVehiculo: this.reserva.tipoVehiculo || '',
+    patente: this.reserva.patente || '',
+    departamento: this.reserva.departamento || '',
+    fecha: this.reserva.fecha || '',
+    hora: this.reserva.hora || '',
+    precio: this.reserva.precio || ''
+  };
+}
+volverSection() {
+  if (this.currentSection > 1) {
+    this.currentSection--;
   }
 }
 
-  
+cerrar() {
+  this.currentSection = 1;
+}
 
-  onFechaChange() {
-    if (this.fechaHora && this.edificioSeleccionado) {
-      this.actualizarHorariosDisponibles(this.fechaHora, this.edificioSeleccionado.id);
-    }
-  }
-  
-  
+
 }

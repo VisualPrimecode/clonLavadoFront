@@ -1,166 +1,150 @@
-<div class="contenedor-principal">
-  <div class="card-centrada">
+<div class="reserva-card">
+  <div class="reserva-form">
+    
+    <form (ngSubmit)="hacerReserva()">
+      <!-- Sección 1: Elegir edificio -->
+      <!-- Sección 1: Elegir edificio -->
+<div *ngIf="currentSection === 1" class="section">
+  <h3 class="section-title">Bienvenido</h3>
+  <div *ngIf="edificios.length > 0; else noEdificios" class="item-list two-columns">
+    <div *ngFor="let edificio of edificios" 
+         (click)="onEdificioSeleccionado(edificio.id)" 
+         [ngClass]="{'active': seleccionadoEdificioId === edificio.id}" 
+         class="edificio-item">
+      <p>{{ edificio.nombre }}</p>
+    </div>
+  </div>
+  <ng-template #noEdificios>
+    <p>No se encontraron edificios disponibles.</p>
+  </ng-template>
+  <button type="button" (click)="nextSection()" class="btn next-btn">Siguiente</button>
+</div>
 
-    <!-- Sección 0: Bienvenida -->
-    <div *ngIf="currentStep === 0" class="bienvenida">
-      <h1 class="titulo-bienvenida">¡Bienvenido!</h1>
-      <p class="subtitulo-bienvenida">Selecciona un Edificio</p>
 
-      <!-- Sección de edificios -->
-      <div class="grid-edificios">
-        <div *ngFor="let edificio of edificios" class="edificio-boton">
-          <button class="btn-vehiculo" [ngClass]="{'seleccionado': edificio === edificioSeleccionado}"
-            (click)="seleccionarEdificio(edificio)">
-            {{ edificio.nombre }} - {{ edificio.direccion }} - {{ edificio.comuna }}
-          </button>
+<!-- Sección 2: Seleccionar servicio -->
+<div *ngIf="currentSection === 2" class="section">
+  <h3 class="section-title">Selecciona tu servicio</h3>
+  <div class="item-list two-columns">
+    <div *ngFor="let servicio of servicios" 
+         (click)="seleccionarServicio(servicio)" 
+         [ngClass]="{'active': servicioSeleccionado?.nombre === servicio.nombre}" 
+         class="servicio-item">
+      {{ servicio.nombre }}
+    </div>
+  </div>
+   <div class="btn-group">
+    <button type="button" (click)="volverSection()" class="btn back-btn">Volver</button>
+    <button type="button" (click)="cerrar()" class="btn close-btn">Cerrar</button>
+    <button type="button" (click)="nextSection()" class="btn next-btn">Siguiente</button>
+  </div>
+</div>
+
+<!-- Sección 3: Seleccionar Tipo de Vehículo -->
+<div *ngIf="currentSection === 3" class="section">
+   <h3 class="section-title">
+    Selecciona tu producto
+  </h3>
+  <div class="item-list four-columns">
+    <div *ngFor="let tipo of tiposVehiculoUnicos" 
+         (click)="seleccionarTipoVehiculo(tipo)" 
+         [ngClass]="{'active': tipoVehiculoSeleccionado === tipo}" 
+         class="tipo-vehiculo-item">
+      {{ tipo }}
+    </div>
+  </div>
+   <div class="btn-group">
+    <button type="button" (click)="volverSection()" class="btn back-btn">Volver</button>
+    <button type="button" (click)="cerrar()" class="btn close-btn">Cerrar</button>
+    <button type="button" (click)="nextSection()" class="btn next-btn">Siguiente</button>
+  </div>
+</div>
+
+<!-- Sección 4: Seleccionar subservicio -->
+<div *ngIf="currentSection === 4" class="section">
+  <h3 class="section-title">Subservicios y Precios para {{ tipoVehiculoSeleccionado }}</h3>
+  <div class="item-list two-columns">
+    <div *ngFor="let sub of subserviciosFiltrados" 
+         (click)="seleccionarSubservicio(sub)" 
+         [ngClass]="{'active': reserva.subservicioId === sub.subservicioId}" 
+         class="subservicio-item">
+      {{ sub.subservicioNombre }} - Precio: {{ sub.precio | currency:'CLP' }}
+    </div>
+  </div>
+ <div class="btn-group">
+    <button type="button" (click)="volverSection()" class="btn back-btn">Volver</button>
+    <button type="button" (click)="cerrar()" class="btn close-btn">Cerrar</button>
+    <button type="button" (click)="nextSection()" class="btn next-btn">Siguiente</button>
+  </div>
+</div>
+
+
+      <!-- Sección 5: Ingresar patente y departamento -->
+      <div *ngIf="currentSection === 5" class="section">
+        <label for="patente" class="label">Patente</label>
+        <input id="patente" name="patente" [(ngModel)]="reserva.patente" class="input" required />
+
+        <label for="departamento" class="label">Departamento</label>
+        <input id="departamento" name="departamento" [(ngModel)]="reserva.departamento" class="input" required />
+
+         <div class="btn-group">
+    <button type="button" (click)="volverSection()" class="btn back-btn">Volver</button>
+    <button type="button" (click)="cerrar()" class="btn close-btn">Cerrar</button>
+    <button type="button" (click)="nextSection()" class="btn next-btn">Siguiente</button>
+  </div>
+      </div>
+
+      <!-- Sección 6: Seleccionar hora -->
+      <div *ngIf="currentSection === 6" class="section">
+        <label for="fecha" class="label">Seleccionar Fecha</label>
+        <input type="date" id="fecha" [(ngModel)]="reserva.fechaHora" (change)="seleccionarFecha($event)" class="input" />
+
+        <div *ngIf="reserva.fecha" class="horarios">
+          <h3>Horarios disponibles para {{ reserva.fecha }}:</h3>
+          <ul *ngIf="horariosDisponibles.length > 0; else noHorarios" class="horarios-list">
+            <li *ngFor="let horario of horariosDisponibles" class="horario-item">
+              <button type="button" (click)="seleccionarHorario(horario.hora)" class="btn horario-btn">
+                {{ horario.hora }}
+              </button>
+            </li>
+          </ul>
+          <ng-template #noHorarios>
+            <p>No hay horarios disponibles para esta fecha.</p>
+          </ng-template>
         </div>
+
+      <div class="btn-group">
+    <button type="button" (click)="volverSection()" class="btn back-btn">Volver</button>
+    <button type="button" (click)="cerrar()" class="btn close-btn">Cerrar</button>
+    <button type="button" (click)="nextSection()" class="btn next-btn">Siguiente</button>
+  </div>
       </div>
-    </div>
 
-    <!-- Sección 1: Selección de servicio (anteriormente vehículos) -->
-    <!-- Lista de servicios -->
-    <div *ngIf="currentStep === 1">
-      <h2>Selecciona tu servicio</h2>
-      <div *ngFor="let servicio of servicios">
-        <button class="btn-vehiculo" (click)="seleccionarServicio(servicio)">
-          {{ servicio.nombre }}
-        </button>
-      </div>
-    </div>
-
-
-    <!-- Sección 2: Selección de vehículo (anteriormente servicio) -->
-    <div *ngIf="currentStep === 2">
-      <h2 class="titulo">Selecciona tu tipo de vehículo:</h2>
-      <div class="grid-vehiculos">
-        <div *ngFor="let vehiculo of vehiculos" class="vehiculo-boton">
-          <button class="btn-vehiculo" [ngClass]="{'seleccionado': vehiculo === tipoSeleccionado}"
-            (click)="seleccionarTipo(vehiculo)">
-            {{ vehiculo.tipo }}
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Sección 3: Selección de lavado -->
-    <div *ngIf="currentStep === 3 && tipoSeleccionado" class="seccion-lavado">
-      <h3 class="subtitulo">Selecciona el tipo de lavado:</h3>
-
-      <div class="opciones-lavado">
-        <button class="btn-lavado" [ngClass]="{'seleccionado': opcionSeleccionada === 'exterior'}"
-          (click)="seleccionarOpcion('exterior')">
-          Solo exterior -
-          <span *ngIf="esNumero(tipoSeleccionado.exterior); else exteriorPorDefinir">
-            {{ tipoSeleccionado.exterior | currency:'CLP' }}
-          </span>
-          <ng-template ·exteriorPorDefinir>Por definir</ng-template>
-        </button>
-
-        <button class="btn-lavado" [ngClass]="{'seleccionado': opcionSeleccionada === 'interior.exterior'}"
-          (click)="seleccionarOpcion('interior.exterior')">
-          Interior + exterior -
-          <span *ngIf="esNumero(tipoSeleccionado['interior.exterior']); else exteriorPorDefinir">
-            {{ tipoSeleccionado['interior.exterior'] | currency:'CLP' }}
-          </span>
-          <ng-template #exteriorPorDefinir>Por definir</ng-template>
-        </button>
-      </div>
-    </div>
-
-    <!-- Sección 4: Datos de reserva -->
-    <div *ngIf="currentStep === 4 && opcionSeleccionada">
-      <div class="formulario">
-        <label class="campo">
-          Patente:
-          <input type="text" [(ngModel)]="patente" class="input" [ngClass]="{'completado': patente}"
-            placeholder="Ej: ABCD12">
-        </label>
-        <label class="campo">
-          Departamento:
-          <input type="text" [(ngModel)]="departamento" class="input" [ngClass]="{'completado': departamento}"
-            placeholder="Ej: 304-A">
-        </label>
-      <label class="campo">
-  Teléfono:
-  <input type="text"
-         [(ngModel)]="telefono"
-         (input)="validarTelefono()"
-         (keypress)="permitirSoloNumeros($event)"
-         class="input"
-         inputmode="numeric"
-         pattern="[0-9]*"
-         placeholder="+56912345678">
-</label>
-
-
-      </div>
-    </div>
-
-    <!-- Sección 5: Selección de fecha y hora -->
-    <div *ngIf="currentStep === 5">
-      <div class="formulario">
-        <label>Fecha de reserva:</label>
-        <input type="date" [(ngModel)]="fechaHora" (change)="onFechaChange()" [min]="minDate" [max]="maxDate">
-
-        <div *ngIf="horariosDisponibles.length > 0">
-          <label>Hora de la reserva:</label>
-          <select [(ngModel)]="horaSeleccionada">
-            <option *ngFor="let hora of horariosDisponibles" [value]="hora">{{ hora }}</option>
-          </select>
+      <!-- Sección 7: Resumen y reservar -->
+      <div *ngIf="currentSection === 7" class="section">
+        <div *ngIf="validarReserva()" class="resumen">
+          <h3 class="resumen-title">Resumen de la Reserva</h3>
+          <ul class="resumen-list">
+            <li><strong>Edificio:</strong> {{ getResumen().edificioNombre }}</li>
+            <li><strong>Servicio:</strong> {{ getResumen().servicioNombre }}</li>
+            <li><strong>Subservicio:</strong> {{ getResumen().subservicioNombre }}</li>
+            <li><strong>Tipo Vehículo:</strong> {{ getResumen().tipoVehiculo }}</li>
+            <li><strong>Patente:</strong> {{ getResumen().patente }}</li>
+            <li><strong>Departamento:</strong> {{ getResumen().departamento }}</li>
+            <li><strong>Fecha:</strong> {{ getResumen().fecha }}</li>
+            <li><strong>Hora:</strong> {{ getResumen().hora }}</li>
+            <li><strong>Precio:</strong> ${{ getResumen().precio }}</li>
+          </ul>
         </div>
 
-
-        <div *ngIf="horariosDisponibles.length === 0">
-          <p>No hay horarios disponibles para la fecha y edificio seleccionados.</p>
-        </div>
+         <div class="btn-group">
+    <button type="button" (click)="volverSection()" class="btn back-btn">Volver</button>
+    <button type="button" (click)="cerrar()" class="btn close-btn">Cerrar</button>
+    <button type="submit" class="btn submit-btn">Hacer Reserva</button>
+  </div>
       </div>
-    </div>
+    </form>
 
-    <!-- Sección 6: Resumen -->
-    <div *ngIf="currentStep === 6 && puedeMostrarResumen()">
-      <div class="resumen">
-        <h4 class="resumen-titulo">Resumen:</h4>
-        <p>Edificio: {{ edificioSeleccionado?.nombre }}</p>
-        <p>Servicio: {{ servicioSeleccionado?.nombre }}</p>
-        <p>Vehículo: {{ tipoSeleccionado?.tipo }}</p>
-        <p>Lavado: {{ opcionSeleccionada === 'interior' ? 'Solo interior' : 'Interior + exterior' }}</p>
-        <p>Patente: {{ patente }}</p>
-        <p>Departamento: {{ departamento }}</p>
-
-        <p>Fecha y hora seleccionada:
-          {{ (fechaHora + 'T' + horaSeleccionada) | date:'dd/MM/yyyy HH:mm' }}
-        </p>
-
-        <p>Total a pagar: {{ getPrecio() | currency:'CLP':'symbol':'1.0-0' }}</p>
-      </div>
-
-      <div class="boton-reserva">
-        <button (click)="confirmarReserva()" [disabled]="!puedeMostrarResumen()" class="btn-confirmar">
-          Confirmar Reserva
-        </button>
-      </div>
-    </div>
-
-    <!-- Botones de Navegación -->
-    <div class="botones-navegacion">
-      <button *ngIf="currentStep > 0 && !reservaConfirmada" (click)="volver()" class="btn-volver">Volver</button>
-      <button *ngIf="currentStep < 6" (click)="siguiente()" class="btn-siguiente" [disabled]="!puedeAvanzar()">
-        Siguiente
-      </button>
-      <!-- Visible solo si no estás en la primera sección -->
-      <button *ngIf="currentStep > 0" (click)="irAlInicio()" class="btn-cerrar">
-        Cerrar
-      </button>
-    </div>
-
-    <!-- Card de confirmación -->
-    <!-- Mensaje emergente centrado (toast) -->
-    <div *ngIf="reservaConfirmada" class="toast-exito">
-      <div class="toast-message">
-        <p>¡Gracias por tu solicitud! Tu pedido ha sido ingresado y será procesado pronto.</p>
-        <button (click)="cerrarToast()" class="btn-cerrar-toast">X</button>
-      </div>
-    </div>
-
+    <!-- Confirmación -->
+    <p *ngIf="mensaje" class="mensaje">{{ mensaje }}</p>
   </div>
 </div>

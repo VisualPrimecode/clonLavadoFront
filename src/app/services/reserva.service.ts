@@ -17,13 +17,6 @@ export class ReservaService {
   }
 
  
-  obtenerHorariosDisponibles(fecha: string, edificioId: string) {
-    const params = new HttpParams()
-      .set('fecha', fecha)
-      .set('edificioId', edificioId);
-
-    return this.http.get<{ disponibles: string[] }>(`${this.baseUrl}/horarios-disponibles`, { params });
-  }
   
    getReservas(): Observable<any[]> {
     return this.http.get<any[]>(this.baseUrl);
