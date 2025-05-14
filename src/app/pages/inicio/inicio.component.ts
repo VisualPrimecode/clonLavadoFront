@@ -207,7 +207,7 @@ hacerReserva(): void {
 
       // Redirigir a WhatsApp
       const mensajeWhatsapp = this.generarMensajeWhatsapp();
-      const numeroWhatsapp = '56967036404'; // Tu número en formato internacional sin "+" ni espacios
+      const numeroWhatsapp = '56956835126'; // Tu número en formato internacional sin "+" ni espacios
       const url = `https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(mensajeWhatsapp)}`;
 
       window.open(url, '_blank');
