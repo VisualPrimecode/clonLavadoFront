@@ -22,12 +22,15 @@ export class ServiciosService {
   }
 
  obtenerServicios() {
-  return this.http.get<any[]>(`${this.apiUrl}/servicios`);
+    return this.http.get<any[]>(`${this.apiUrl}/servicios`);
 }
 
-eliminarServicio(id: string) {
-  return this.http.delete(`${this.apiUrl}/servicios/${id}`);
+  eliminarServicio(id: string) {
+    return this.http.delete(`${this.apiUrl}/servicios/${id}`);
 }
 
+  editarServicio(id: string, servicio: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/servicios/${id}`, servicio);
+}
 
 }

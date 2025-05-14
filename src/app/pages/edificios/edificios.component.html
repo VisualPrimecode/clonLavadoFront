@@ -2,8 +2,8 @@
   <h3>Administrar Edificios</h3>
 
   <!-- Botón para mostrar/ocultar formulario de edificio -->
-  <button class="add-vehiculo-btn" (click)="toggleForm()">
-    {{ showForm ? 'Cancelar' : 'Agregar Edificio' }}
+  <button class="add-vehiculo-btn" (click)="cancelarFormulario()">
+    {{ editandoId ? 'Cancelar edición' : (showForm ? 'Cancelar' : 'Agregar Edificio') }}
   </button>
 
   <!-- Formulario de edificio -->
@@ -25,7 +25,7 @@
       </div>
 
       <button type="submit" [disabled]="edificioForm.invalid" class="btn-submit">
-        Guardar Edificio
+        {{ editandoId ? 'Actualizar Edificio' : 'guardar Edificio'}}
       </button>
     </form>
   </div>
@@ -37,6 +37,7 @@
         <div class="flex justify-between items-center">
           <span><strong>{{ edificio.nombre }}</strong> - {{ edificio.direccion }} ({{ edificio.comuna }})</span>
           <button (click)="eliminarEdificio(edificio.id)" class="btn-eliminar">Eliminar</button>
+          <button (click)="editarEdificio(edificio)" class="btn-editar" >Editar</button>
         </div>
       </li>
     </ul>
