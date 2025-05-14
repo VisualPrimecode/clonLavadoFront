@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ServiciosService } from '../../services/servicios.service';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CategoriaService } from '../../categoria.service';
+import { ServiciosService } from '../../services/servicios.service';
 
 @Component({
   selector: 'app-admin-panel',
@@ -11,96 +12,103 @@ import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Va
   styleUrls: ['./admin-panel.component.scss']
 })
 export class AdminPanelComponent implements OnInit {
-  servicioForm: FormGroup;
+
+  form: FormGroup;
   categorias: any[] = [];
   tiposDisponibles: string[] = [];
+  servicios: any[] = [];
 
   constructor(
     private fb: FormBuilder,
-    private serviciosService: ServiciosService
+    private categoriaService: CategoriaService,
+    private servicioService: ServiciosService
   ) {
-    this.servicioForm = this.fb.group({
-      categoria: ['', Validators.required],
+    this.form = this.fb.group({
       nombre: ['', Validators.required],
+      categoria: [null, Validators.required],
       subservicios: this.fb.array([])
     });
   }
 
   ngOnInit(): void {
-    this.cargarCategorias();
+    this.categoriaService.obtenerCategorias().subscribe(data => {
+      this.categorias = data;
+    });
+
+    this.obtenerServicios();
+  }
+
+  asFormArray(control: any): FormArray {
+    return control as FormArray;
   }
 
   get subservicios(): FormArray {
-    return this.servicioForm.get('subservicios') as FormArray;
+    return this.form.get('subservicios') as FormArray;
   }
 
-  cargarCategorias(): void {
-    this.serviciosService.getCategorias().subscribe({
-      next: (data) => {
-        this.categorias = data;
-      },
-      error: (error) => {
-        console.error('Error cargando categorías:', error);
-      }
+  obtenerServicios(): void {
+    this.servicioService.obtenerServicios().subscribe(data => {
+      this.servicios = data;
     });
   }
 
- onCategoriaChange(event: Event): void {
-  const selectElement = event.target as HTMLSelectElement;
-  const categoriaId = selectElement.value;  // Utilizamos la propiedad 'value' del select
-  const categoria = this.categorias.find(c => c.id === categoriaId);
-  this.tiposDisponibles = categoria ? categoria.tipos : [];
-  // Limpiar subservicios al cambiar categoría
-  this.subservicios.clear();
-}
-
-
+  onCategoriaSeleccionada(): void {
+    const categoria = this.form.value.categoria;
+    this.tiposDisponibles = categoria ? categoria.tipos : [];
+    this.subservicios.clear();
+  }
 
   agregarSubservicio(): void {
-    if (this.tiposDisponibles.length === 0) {
-      alert('Primero seleccione una categoría');
-      return;
-    }
-
-    const preciosArray = this.fb.array(
-      this.tiposDisponibles.map(tipo => this.fb.group({
-        tipoVehiculo: [tipo],
-        precio: [0, [Validators.required, Validators.min(1)]]
-      }))
-    );
-
-    const subservicioGroup = this.fb.group({
+    const subForm = this.fb.group({
       nombre: ['', Validators.required],
-      precios: preciosArray
+      precios: this.fb.array(this.tiposDisponibles.map(tipo =>
+        this.fb.group({
+          tipoVehiculo: [tipo],
+          precio: [0, [Validators.required, Validators.min(0)]]
+        })
+      ))
     });
-
-    this.subservicios.push(subservicioGroup);
+    this.subservicios.push(subForm);
   }
 
   eliminarSubservicio(index: number): void {
     this.subservicios.removeAt(index);
   }
 
-  // Método para manejar el envío del formulario
-  onSubmit(): void {
-    if (this.servicioForm.valid) {
-      const servicioData = this.servicioForm.value;
-      console.log('Servicio preparado para enviar:', servicioData);
+  enviar(): void {
+    if (this.form.invalid) return;
 
-      this.serviciosService.crearServicio(servicioData).subscribe({
-        next: (response) => {
-          console.log('Servicio creado con éxito:', response);
-          this.servicioForm.reset();
-          this.subservicios.clear();
-          this.tiposDisponibles = [];
-        },
-        error: (error) => {
-          console.error('Error al crear servicio:', error);
-        }
-      });
-    } else {
-      this.servicioForm.markAllAsTouched();
-    }
+    const servicio = {
+      nombre: this.form.value.nombre,
+      subservicios: this.form.value.subservicios
+    };
+
+    // Modo crear
+    this.servicioService.crearServicio(servicio).subscribe(
+      res => {
+        alert('Servicio creado correctamente');
+        this.obtenerServicios();
+        this.resetearFormulario();
+      },
+      err => alert('Error al crear servicio')
+    );
   }
 
+  eliminarServicio(servicio: any): void {
+    if (!confirm('¿Estás seguro de eliminar este servicio?')) return;
+
+    this.servicioService.eliminarServicio(servicio.id).subscribe(
+      res => {
+        alert('Servicio eliminado correctamente');
+        this.obtenerServicios();
+      },
+      err => alert('Error al eliminar servicio')
+    );
+  }
+
+  resetearFormulario(): void {
+    this.form.reset();
+    this.form.setControl('subservicios', this.fb.array([]));
+    this.tiposDisponibles = [];
+  }
 }

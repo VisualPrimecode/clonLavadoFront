@@ -1,1 +1,66 @@
+<div class="p-4 space-y-4">
+  <form [formGroup]="form" (ngSubmit)="enviar()">
+    <div class="form-group">
+      <label for="nombre">Nombre del servicio:</label>
+      <input id="nombre" class="border p-2 w-full" formControlName="nombre" />
+    </div>
 
+    <div class="form-group">
+      <label for="categoria">Categoría:</label>
+      <select id="categoria" class="border p-2 w-full" formControlName="categoria" (change)="onCategoriaSeleccionada()">
+        <option [ngValue]="null">Seleccione...</option>
+        <option *ngFor="let cat of categorias" [ngValue]="cat">{{ cat.nombre }}</option>
+      </select>
+    </div>
+
+    <div>
+      <button type="button" class="btn-submit mt-2" (click)="agregarSubservicio()" [disabled]="!tiposDisponibles.length">
+        Agregar Subservicio
+      </button>
+    </div>
+
+    <div formArrayName="subservicios" *ngIf="subservicios && subservicios.controls.length > 0">
+      <div *ngFor="let sub of subservicios.controls; let i = index" [formGroupName]="i" class="categoria-card">
+        <div class="form-group">
+          <label for="subnombre">Nombre Subservicio:</label>
+          <input id="subnombre" class="border p-2 w-full" formControlName="nombre" />
+        </div>
+
+        <div formArrayName="precios">
+          <div *ngFor="let precio of asFormArray(sub.get('precios')).controls; let j = index" [formGroupName]="j" class="mt-2">
+            <label>{{ precio.get('tipoVehiculo')?.value }}</label>
+            <input formControlName="precio" type="number" class="border p-2 w-full" min="0" />
+          </div>
+        </div>
+
+        <button type="button" class="btn-eliminar" (click)="eliminarSubservicio(i)">
+          Eliminar
+        </button>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit" [disabled]="form.invalid">
+      Crear Servicio
+    </button>
+  </form>
+</div>
+
+<div class="mt-10">
+  <h2 class="text-xl font-bold mb-4">Listado de servicios</h2>
+
+  <div *ngFor="let servicio of servicios" class="categoria-card">
+    <h3 class="font-semibold">{{ servicio.nombre }}</h3>
+
+    <div *ngFor="let sub of servicio.subservicios" class="ml-4">
+      <strong>Subservicio:</strong> {{ sub.nombre }}
+      <div *ngFor="let precio of sub.precios" class="ml-4">
+        {{ precio.tipoVehiculo }}: ${{ precio.precio }}
+      </div>
+    </div>
+
+    <div class="mt-2 flex gap-2">
+      
+      <button class="btn-eliminar" (click)="eliminarServicio(servicio)">Eliminar</button>
+    </div>
+  </div>
+</div>

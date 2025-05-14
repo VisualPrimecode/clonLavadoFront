@@ -1,10 +1,10 @@
 :host {
   display: block;
-  padding-top: 80px; /* Ajusta esto si tienes un navbar */
+  padding-top: 80px;
   display: flex;
-  flex-direction: column; /* Asegura que los elementos dentro estén en columna */
-  justify-content: flex-start; /* Alinea los elementos desde arriba */
-  min-height: 100vh; /* Hace que el host ocupe al menos toda la altura de la ventana */
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 100vh;
   background-image: url("/assets/f2.avif");
   background-size: cover;
   background-position: center;
@@ -17,39 +17,17 @@
   margin: 0 auto;
   padding: 20px;
   font-family: 'Roboto', sans-serif;
-  background-color: #f5f8fa; /* Fondo suave */
+  background-color: #f5f8fa;
   border-radius: 8px;
   box-sizing: border-box;
-  flex-grow: 1; /* Hace que el contenedor ocupe el espacio disponible */
+  flex-grow: 1;
 }
 
-.add-vehiculo-btn {
-  background-color: #a7d8d5; /* Color celeste bebé */
-  border: none;
-  color: #fff;
-  padding: 10px 20px;
-  font-size: 16px;
-  cursor: pointer;
-  border-radius: 5px;
-  transition: background-color 0.3s ease;
-}
-
-.add-vehiculo-btn:hover {
-  background-color: #8bc8c4; /* Color más oscuro para hover */
-}
-
-.form-container {
-  background-color: #ffffff;
-  padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  margin-top: 20px;
-}
-
-h3 {
-  color: #5f6368;
-  font-size: 24px;
-  margin-bottom: 20px;
+h2 {
+  text-align: center;
+  font-size: 28px;
+  color: #34495e;
+  margin-bottom: 30px;
 }
 
 .form-group {
@@ -74,7 +52,7 @@ h3 {
 }
 
 .form-group input:focus {
-  border-color: #a7d8d5; /* Celeste bebé cuando se enfoca */
+  border-color: #a7d8d5;
   outline: none;
 }
 
@@ -98,7 +76,24 @@ h3 {
   background-color: #8bc8c4;
 }
 
-.vehiculo-card {
+.btn-cancelar {
+  background-color: #f4b400;
+  border: none;
+  color: #fff;
+  padding: 12px 20px;
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: 5px;
+  width: 100%;
+  transition: background-color 0.3s ease;
+  margin-top: 10px;
+}
+
+.btn-cancelar:hover {
+  background-color: #db9e00;
+}
+
+.categoria-card {
   background-color: #ffffff;
   padding: 20px;
   border-radius: 8px;
@@ -106,49 +101,64 @@ h3 {
   margin-top: 30px;
 }
 
-.vehiculo-card ul {
+.categoria-card ul {
   list-style: none;
   padding: 0;
 }
 
-.vehiculo-card li {
+.categoria-card li {
   padding: 10px 0;
   border-bottom: 1px solid #e5e5e5;
 }
 
-.vehiculo-card li:last-child {
+.categoria-card li:last-child {
   border-bottom: none;
 }
 
-.vehiculo-card span {
+.categoria-card span {
   color: #5f6368;
   font-size: 16px;
 }
- .btn-eliminar {
-  background-color: #e74c3c; /* Rojo */
-  color: white;
-  padding: 6px 12px; /* Reducir el tamaño del botón */
-  font-size: 0.9rem; /* Tamaño de fuente más pequeño */
+
+.btn-editar,
+.btn-eliminar {
+  padding: 6px 12px;
+  font-size: 0.9rem;
   border: none;
   border-radius: 20px;
   cursor: pointer;
   transition: background-color 0.3s, transform 0.3s;
-  margin-top: 10px; /* Añadir separación hacia arriba */
-  margin-left: 10px; /* Separación desde la izquierda */
-  margin-bottom: 10px; /* Separación hacia abajo */
+  margin-top: 10px;
+  margin-left: 10px;
+  margin-bottom: 10px;
+}
 
-  &:hover {
-    background-color: #c0392b; /* Rojo más oscuro al hacer hover */
-    transform: scale(1.05);
-  }
+.btn-editar {
+  background-color: #f4b400;
+  color: white;
+}
 
-  &:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.5);
-  }
+.btn-editar:hover {
+  background-color: #db9e00;
+  transform: scale(1.05);
+}
 
-  &:active {
-    background-color: #a93226;
-    transform: scale(1);
-  }
+.btn-eliminar {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.btn-eliminar:hover {
+  background-color: #c0392b;
+  transform: scale(1.05);
+}
+
+.btn-eliminar:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.5);
+}
+
+.btn-eliminar:active {
+  background-color: #a93226;
+  transform: scale(1);
 }

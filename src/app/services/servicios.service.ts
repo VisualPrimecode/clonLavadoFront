@@ -20,4 +20,14 @@ export class ServiciosService {
   crearServicio(servicio: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/servicios`, servicio);
   }
+
+ obtenerServicios() {
+  return this.http.get<any[]>(`${this.apiUrl}/servicios`);
+}
+
+eliminarServicio(id: string) {
+  return this.http.delete(`${this.apiUrl}/servicios/${id}`);
+}
+
+
 }
