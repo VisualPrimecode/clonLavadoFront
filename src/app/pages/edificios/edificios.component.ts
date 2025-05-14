@@ -15,6 +15,7 @@ export class EdificiosComponent {
    edificioForm!: FormGroup;
   showForm = false;
   edificios: any[] = [];
+  editandoId: string | null = null;
 
   constructor(private fb: FormBuilder, private edificiosService: EdificiosService) {}
 
@@ -44,19 +45,35 @@ export class EdificiosComponent {
   }
 
   onSubmit(): void {
-    if (this.edificioForm.valid) {
-      const nuevoEdificio = this.edificioForm.value;
+    if (this.edificioForm.invalid) return;
 
-      this.edificiosService.crearEdificio(nuevoEdificio).subscribe({
+    const edificio = this.edificioForm.value;
+
+    if (this.editandoId) {
+      this.edificiosService.actualizarEdificio(this.editandoId, edificio).subscribe({
+        next: () =>{
+          this.cargarEdificios();
+          this.edificioForm.reset();
+          this.showForm = false;
+          this.editandoId = null;
+          alert('Edificio Actualizado');
+        },
+        error: (err) => {
+          console.error('Error al actualizar edificio',err);
+        }
+      });
+    } else {
+      this.edificiosService.crearEdificio(edificio).subscribe({
         next: () => {
           this.cargarEdificios();
           this.edificioForm.reset();
           this.showForm = false;
+          alert('Edificio creado correctamente');
         },
-        error: (err) => {
-          console.error('Error al crear edificio', err);
+        error: (err) =>{
+          console.error('Error al crear edificio',err);
         }
-      });
+      })
     }
   }
 
@@ -165,7 +182,22 @@ eliminarHorarioPorFecha (fecha: string) {
   });
 }
 
-  
+editarEdificio(edificio: any): void {
+  this.editandoId = edificio.id;
+  this.showForm = true;
+  this.edificioForm.patchValue ({
+    nombre: edificio.nombre,
+    direccion: edificio.direccion,
+    comuna: edificio.comuna
+  });
+}
+
+cancelarFormulario(): void {
+  this.showForm = false;
+  this.edificioForm.reset();
+  this.editandoId = null;
+}
+
 
 
 }

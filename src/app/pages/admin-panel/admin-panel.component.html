@@ -40,7 +40,7 @@
     </div>
 
     <button type="submit" class="btn-submit" [disabled]="form.invalid">
-      Crear Servicio
+      {{editandoId ? 'Actualizar Servicio' : 'Crear Servicio'}}
     </button>
   </form>
 </div>
@@ -61,6 +61,7 @@
     <div class="mt-2 flex gap-2">
       
       <button class="btn-eliminar" (click)="eliminarServicio(servicio)">Eliminar</button>
+      <button class="btn-editar" (click)="editarServicio(servicio)" >Editar</button>
     </div>
   </div>
 </div>

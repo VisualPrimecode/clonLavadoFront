@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class ServiciosService {
 
-  private apiUrl = 'http://localhost:5000';  // Cambiar según la URL de tu backend
+  private apiUrl = 'https://lavado-backend.onrender.com';  // Cambiar según la URL de tu backend
 
   constructor(private http: HttpClient) { }
 
@@ -22,12 +22,15 @@ export class ServiciosService {
   }
 
  obtenerServicios() {
-  return this.http.get<any[]>(`${this.apiUrl}/servicios`);
+    return this.http.get<any[]>(`${this.apiUrl}/servicios`);
 }
 
-eliminarServicio(id: string) {
-  return this.http.delete(`${this.apiUrl}/servicios/${id}`);
+  eliminarServicio(id: string) {
+    return this.http.delete(`${this.apiUrl}/servicios/${id}`);
 }
 
+  editarServicio(id: string, servicio: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/servicios/${id}`, servicio);
+}
 
 }

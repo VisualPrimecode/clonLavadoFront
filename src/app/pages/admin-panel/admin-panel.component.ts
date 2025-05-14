@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CategoriaService } from '../../categoria.service';
 import { ServiciosService } from '../../services/servicios.service';
+import { ChangeDetectorRef } from '@angular/core';
+
 
 @Component({
   selector: 'app-admin-panel',
@@ -17,11 +19,13 @@ export class AdminPanelComponent implements OnInit {
   categorias: any[] = [];
   tiposDisponibles: string[] = [];
   servicios: any[] = [];
+  editandoId: string | null = null;
 
   constructor(
     private fb: FormBuilder,
     private categoriaService: CategoriaService,
-    private servicioService: ServiciosService
+    private servicioService: ServiciosService,
+    private cdr: ChangeDetectorRef
   ) {
     this.form = this.fb.group({
       nombre: ['', Validators.required],
@@ -83,6 +87,22 @@ export class AdminPanelComponent implements OnInit {
       subservicios: this.form.value.subservicios
     };
 
+    if (this.editandoId) {
+      console.log('Enviando al backend el servicio actualizado:', JSON.stringify(servicio, null, 2));
+
+      this.servicioService.editarServicio(this.editandoId, servicio).subscribe(
+        res => {
+          alert('Servicio actualizado');
+          this.obtenerServicios();
+          this.resetearFormulario();
+          this.editandoId = null;
+        },
+        err => alert('Error al actualizar servicio')
+      );
+    } else {
+
+    
+
     // Modo crear
     this.servicioService.crearServicio(servicio).subscribe(
       res => {
@@ -92,6 +112,7 @@ export class AdminPanelComponent implements OnInit {
       },
       err => alert('Error al crear servicio')
     );
+  }
   }
 
   eliminarServicio(servicio: any): void {
@@ -111,4 +132,45 @@ export class AdminPanelComponent implements OnInit {
     this.form.setControl('subservicios', this.fb.array([]));
     this.tiposDisponibles = [];
   }
+
+
+  editarServicio(servicio: any): void {
+  console.log('Editando servicio:',servicio)
+  this.editandoId = servicio.id;
+  this.form.patchValue({ nombre: servicio.nombre });
+  this.form.get('categoria')?.clearValidators();
+  this.form.get('categoria')?.updateValueAndValidity();
+
+  console.log('Editando ID:', this.editandoId);
+
+
+  const subserviciosFormArray = new FormArray<FormGroup>([]); 
+
+  for (const sub of servicio.subservicios) {
+    const preciosArray = new FormArray<FormGroup>(
+      sub.precios.map((precio: any) =>
+        this.fb.group({
+          tipoVehiculo: [precio.tipoVehiculo],
+          precio: [precio.precio, [Validators.required, Validators.min(0)]]
+        })
+      )
+    );
+
+    subserviciosFormArray.push(
+      this.fb.group({
+        nombre: [sub.nombre, Validators.required],
+        precios: preciosArray
+      })
+    );
+  }
+  
+  this.form.setControl('subservicios', subserviciosFormArray);
+  this.cdr.detectChanges();
 }
+
+
+  
+}
+
+
+

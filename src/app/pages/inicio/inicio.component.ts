@@ -135,8 +135,7 @@ validarSeccion(seccion: number): boolean {
       return !!this.reserva.servicioId;
     case 3:
       return !!this.reserva.tipoVehiculo;
-    case 4:
-      return !!this.reserva.subservicioId;
+   ;
     case 5:
       return this.reserva.patente.trim() !== '' && this.reserva.departamento.trim() !== '';
     case 6:
