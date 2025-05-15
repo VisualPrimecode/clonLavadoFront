@@ -1,31 +1,43 @@
-<div class="container">
-  <h2>Categorías</h2>
+<div class="container space-y-4">
+   <h3>Administrar Categorias</h3>
+  <!-- Botón para mostrar/ocultar el formulario -->
+  <button class="btn-toggle-formulario" (click)="mostrarFormularioCategoria = !mostrarFormularioCategoria">
+    {{ mostrarFormularioCategoria ? 'Ocultar formulario' : 'Registrar nueva categoría' }}
+  </button>
 
-  <!-- Formulario de crear o editar -->
-  <form (ngSubmit)="categoriaEditando ? editarCategoria(categoriaSeleccionada?.id!) : crearCategoria()">
-    <div class="form-group">
-      <label for="nombre">Nombre de la categoría:</label>
-      <input id="nombre" [(ngModel)]="nombre" name="nombre" required />
-    </div>
+  <!-- Contenedor del formulario con animación -->
+  <div [class.expandido]="mostrarFormularioCategoria" class="form-container-transition">
+    <form *ngIf="mostrarFormularioCategoria" (ngSubmit)="categoriaEditando ? editarCategoria(categoriaSeleccionada?.id!) : crearCategoria()" class="form-card">
+      <h2 class="text-2xl font-bold text-center mb-4">{{ categoriaEditando ? 'Editar categoría' : 'Registrar categoría' }}</h2>
 
-    <div class="form-group">
-      <label for="tipos">Tipos (separados por coma):</label>
-      <input id="tipos" [(ngModel)]="tiposInput" name="tipos" (blur)="actualizarTiposDesdeInput()" placeholder="Ej: SUV, Sedan, Hatchback" />
-    </div>
+      <div class="form-group">
+        <label for="nombre">Nombre de la categoría:</label>
+        <input id="nombre" [(ngModel)]="nombre" name="nombre" required class="border p-2 w-full" placeholder="Ej: Camiones" />
+      </div>
 
-    <button type="submit" class="btn-submit">{{ categoriaEditando ? 'Actualizar' : 'Crear' }}</button>
-    <button type="button" *ngIf="categoriaEditando" (click)="cancelarEdicion()" class="btn-cancelar">Cancelar</button>
-  </form>
+      <div class="form-group">
+        <label for="tipos">Tipos (separados por coma):</label>
+        <input id="tipos" [(ngModel)]="tiposInput" name="tipos" (blur)="actualizarTiposDesdeInput()" placeholder="Ej: SUV, Sedan, Hatchback" class="border p-2 w-full" />
+      </div>
+
+      <div class="flex gap-2 mt-4">
+        <button type="submit" class="btn-submit">{{ categoriaEditando ? 'Actualizar' : 'Crear' }}</button>
+        <button type="button" *ngIf="categoriaEditando" (click)="cancelarEdicion()" class="btn-cancelar">Cancelar</button>
+      </div>
+    </form>
+  </div>
 
   <hr />
 
   <!-- Lista de categorías -->
   <div *ngFor="let categoria of categorias" class="categoria-card">
-    <h3>{{ categoria.nombre }}</h3>
-    <ul>
+    <h3 class="font-semibold text-lg">{{ categoria.nombre }}</h3>
+    <ul class="ml-4">
       <li *ngFor="let tipo of categoria.tipos">{{ tipo }}</li>
     </ul>
-    <button class="btn-editar" (click)="seleccionarCategoria(categoria)">Editar</button>
-    <button class="btn-eliminar" (click)="eliminarCategoria(categoria.id)">Eliminar</button>
+    <div class="mt-4 flex gap-2">
+      <button class="btn-editar" (click)="seleccionarCategoria(categoria)">Editar</button>
+      <button class="btn-eliminar" (click)="eliminarCategoria(categoria.id)">Eliminar</button>
+    </div>
   </div>
 </div>

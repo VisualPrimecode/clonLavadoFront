@@ -13,6 +13,7 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./inicio.component.scss']
 })
 export class InicioComponent implements OnInit {
+  
   edificios: any[] = [];
   servicios: any[] = [];
   servicioSeleccionado: any = null;
@@ -36,7 +37,7 @@ export class InicioComponent implements OnInit {
     hora: ''
   };
 
-  private apiUrl = 'http://localhost:5000/reservas'; // Corregido aquí
+  private baseUrl = 'http://localhost:5000/reservas'; // Corregido aquí
 
   constructor(
     private edificiosService: EdificiosService,
@@ -46,6 +47,7 @@ export class InicioComponent implements OnInit {
 
   ngOnInit(): void {
     this.obtenerEdificios();
+    this.limpiarFormulario();
     this.obtenerServicios();
   }
 
@@ -135,7 +137,8 @@ validarSeccion(seccion: number): boolean {
       return !!this.reserva.servicioId;
     case 3:
       return !!this.reserva.tipoVehiculo;
-   ;
+   case 4:
+      return !!this.reserva.subservicioId;
     case 5:
       return this.reserva.patente.trim() !== '' && this.reserva.departamento.trim() !== '';
     case 6:
@@ -200,9 +203,9 @@ hacerReserva(): void {
     fechaHora: fechaHoraISO
   };
 
-  this.http.post<any>(this.apiUrl, data).subscribe(
+  this.http.post<any>(this.baseUrl, data).subscribe(
     (response) => {
-      this.mensaje = 'Reserva realizada exitosamente';
+      this.mensaje = '¡Gracias por tu solicitud!Tu pedido ha sido ingresado y será procesado pronto';
       console.log('Reserva exitosa:', response);
 
       // Redirigir a WhatsApp
@@ -240,23 +243,26 @@ generarMensajeWhatsapp(): string {
     return edificioId && servicioId && tipoVehiculo && subservicioId && patente && departamento && fecha && hora;
   }
 
-  limpiarFormulario(): void {
-    this.reserva = {
-      edificioId: '',
-      servicioId: '',
-      tipoVehiculo: '',
-      subservicioId: '',
-      patente: '',
-      departamento: '',
-      fecha: '',
-      hora: ''
-    };
-    this.servicioSeleccionado = null;
-    this.tipoVehiculoSeleccionado = null;
-    this.tiposVehiculoUnicos = [];
-    this.subserviciosFiltrados = [];
-    this.horariosDisponibles = [];
-  }
+ limpiarFormulario(): void {
+  this.reserva = {
+    edificioId: '',
+    servicioId: '',
+    tipoVehiculo: '',
+    subservicioId: '',
+    patente: '',
+    departamento: '',
+    fecha: '',
+    hora: ''
+  };
+  this.servicioSeleccionado = null;
+  this.tipoVehiculoSeleccionado = null;
+  this.tiposVehiculoUnicos = [];
+  this.subserviciosFiltrados = [];
+  this.horariosDisponibles = [];
+  this.mensaje = '';
+  this.seleccionadoEdificioId = null;
+}
+
   getResumen(): any {
   return {
     edificioNombre: this.edificios.find(e => e.id === this.reserva.edificioId)?.nombre || '',
@@ -278,7 +284,13 @@ volverSection() {
 
 cerrar() {
   this.currentSection = 1;
+  this.limpiarFormulario();
 }
 
+cerrarYVolverInicio() {
+  this.mensaje = '';
+  this.currentSection = 1;
+  this.limpiarFormulario(); // asegúrate de importar Router en el constructor
+}
 
 }

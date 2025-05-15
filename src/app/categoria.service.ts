@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class CategoriaService {
 
-  private apiUrl = 'http://localhost:5000/categorias'; // Cambia la URL según tu backend
+  private apiUrl = 'http://localhost:5000/categorias'; // <--- cambiar cuando se actualice https://lavado-backend.onrender.com/categorias
 
   constructor(private http: HttpClient) { }
 

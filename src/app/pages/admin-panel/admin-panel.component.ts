@@ -20,6 +20,8 @@ export class AdminPanelComponent implements OnInit {
   tiposDisponibles: string[] = [];
   servicios: any[] = [];
   editandoId: string | null = null;
+  mostrarFormulario = false;
+
 
   constructor(
     private fb: FormBuilder,
@@ -166,6 +168,8 @@ export class AdminPanelComponent implements OnInit {
   
   this.form.setControl('subservicios', subserviciosFormArray);
   this.cdr.detectChanges();
+
+  this.mostrarFormulario = true;
 }
 
 

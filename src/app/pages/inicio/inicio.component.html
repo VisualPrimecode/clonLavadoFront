@@ -5,19 +5,20 @@
       <!-- Sección 1: Elegir edificio -->
       <!-- Sección 1: Elegir edificio -->
 <div *ngIf="currentSection === 1" class="section">
-  <h3 class="section-title">Bienvenido</h3>
+  <h3 class="section-title">Bienvenido, Selecciona tu edificio</h3>
   <div *ngIf="edificios.length > 0; else noEdificios" class="item-list two-columns">
     <div *ngFor="let edificio of edificios" 
          (click)="onEdificioSeleccionado(edificio.id)" 
          [ngClass]="{'active': seleccionadoEdificioId === edificio.id}" 
          class="edificio-item">
-      <p>{{ edificio.nombre }}</p>
+      <p>{{ edificio.nombre }}, {{ edificio.direccion }},{{ edificio.comuna }}</p>
     </div>
   </div>
   <ng-template #noEdificios>
     <p>No se encontraron edificios disponibles.</p>
   </ng-template>
-  <button type="button" (click)="nextSection()" class="btn next-btn">Siguiente</button>
+ <button type="button" (click)="nextSection()" [disabled]="!seleccionadoEdificioId" class="btn next-btn">Siguiente</button>
+
 </div>
 
 
@@ -35,7 +36,8 @@
    <div class="btn-group">
     <button type="button" (click)="volverSection()" class="btn back-btn">Volver</button>
     <button type="button" (click)="cerrar()" class="btn close-btn">Cerrar</button>
-    <button type="button" (click)="nextSection()" class="btn next-btn">Siguiente</button>
+    <button type="button" (click)="nextSection()" [disabled]="!servicioSeleccionado" class="btn next-btn">Siguiente</button>
+
   </div>
 </div>
 
@@ -55,7 +57,8 @@
    <div class="btn-group">
     <button type="button" (click)="volverSection()" class="btn back-btn">Volver</button>
     <button type="button" (click)="cerrar()" class="btn close-btn">Cerrar</button>
-    <button type="button" (click)="nextSection()" class="btn next-btn">Siguiente</button>
+   <button type="button" (click)="nextSection()" [disabled]="!tipoVehiculoSeleccionado" class="btn next-btn">Siguiente</button>
+
   </div>
 </div>
 
@@ -73,7 +76,8 @@
  <div class="btn-group">
     <button type="button" (click)="volverSection()" class="btn back-btn">Volver</button>
     <button type="button" (click)="cerrar()" class="btn close-btn">Cerrar</button>
-    <button type="button" (click)="nextSection()" class="btn next-btn">Siguiente</button>
+    <button type="button" (click)="nextSection()" [disabled]="!reserva.subservicioId" class="btn next-btn">Siguiente</button>
+
   </div>
 </div>
 
@@ -89,7 +93,8 @@
          <div class="btn-group">
     <button type="button" (click)="volverSection()" class="btn back-btn">Volver</button>
     <button type="button" (click)="cerrar()" class="btn close-btn">Cerrar</button>
-    <button type="button" (click)="nextSection()" class="btn next-btn">Siguiente</button>
+    <button type="button" (click)="nextSection()" [disabled]="!reserva.patente || !reserva.departamento" class="btn next-btn">Siguiente</button>
+
   </div>
       </div>
 
@@ -107,15 +112,17 @@
               </button>
             </li>
           </ul>
-          <ng-template #noHorarios>
-            <p>No hay horarios disponibles para esta fecha.</p>
-          </ng-template>
+        <ng-template #noHorarios>
+  <p class="mensaje-centro">No hay horarios disponibles para esta fecha.</p>
+</ng-template>
+
         </div>
 
       <div class="btn-group">
     <button type="button" (click)="volverSection()" class="btn back-btn">Volver</button>
     <button type="button" (click)="cerrar()" class="btn close-btn">Cerrar</button>
-    <button type="button" (click)="nextSection()" class="btn next-btn">Siguiente</button>
+   <button type="button" (click)="nextSection()" [disabled]="!reserva.hora" class="btn next-btn">Siguiente</button>
+
   </div>
       </div>
 
@@ -145,6 +152,13 @@
     </form>
 
     <!-- Confirmación -->
-    <p *ngIf="mensaje" class="mensaje">{{ mensaje }}</p>
+    <!-- Confirmación como Modal centrado -->
+<div *ngIf="mensaje" class="modal-overlay">
+  <div class="modal-content">
+    <p>{{ mensaje }}</p>
+    <button (click)="cerrarYVolverInicio()" class="btn cerrar-btn">Cerrar</button>
+  </div>
+</div>
+
   </div>
 </div>

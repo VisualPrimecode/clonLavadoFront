@@ -1,67 +1,85 @@
+<div class="container space-y-4">
+   <h3>Administrar Servicios</h3>
 <div class="p-4 space-y-4">
-  <form [formGroup]="form" (ngSubmit)="enviar()">
-    <div class="form-group">
-      <label for="nombre">Nombre del servicio:</label>
-      <input id="nombre" class="border p-2 w-full" formControlName="nombre" />
-    </div>
 
-    <div class="form-group">
-      <label for="categoria">Categoría:</label>
-      <select id="categoria" class="border p-2 w-full" formControlName="categoria" (change)="onCategoriaSeleccionada()">
-        <option [ngValue]="null">Seleccione...</option>
-        <option *ngFor="let cat of categorias" [ngValue]="cat">{{ cat.nombre }}</option>
-      </select>
-    </div>
+  <!-- Botón para mostrar/ocultar el formulario -->
+  <button class="btn-toggle-formulario" (click)="mostrarFormulario = !mostrarFormulario">
+    {{ mostrarFormulario ? 'Ocultar formulario' : 'Registrar nuevo servicio' }}
+  </button>
 
-    <div>
-      <button type="button" class="btn-submit mt-2" (click)="agregarSubservicio()" [disabled]="!tiposDisponibles.length">
-        Agregar Subservicio
-      </button>
-    </div>
+  <!-- Contenedor con animación -->
+  <div [class.expandido]="mostrarFormulario" class="form-container-transition">
+    <form *ngIf="mostrarFormulario" [formGroup]="form" (ngSubmit)="enviar()" class="form-card" [class.invalid-form]="form.invalid && form.touched">
+      <h2 class="text-2xl font-bold text-center mb-4">Registrar Servicio</h2>
 
-    <div formArrayName="subservicios" *ngIf="subservicios && subservicios.controls.length > 0">
-      <div *ngFor="let sub of subservicios.controls; let i = index" [formGroupName]="i" class="categoria-card">
-        <div class="form-group">
-          <label for="subnombre">Nombre Subservicio:</label>
-          <input id="subnombre" class="border p-2 w-full" formControlName="nombre" />
-        </div>
-
-        <div formArrayName="precios">
-          <div *ngFor="let precio of asFormArray(sub.get('precios')).controls; let j = index" [formGroupName]="j" class="mt-2">
-            <label>{{ precio.get('tipoVehiculo')?.value }}</label>
-            <input formControlName="precio" type="number" class="border p-2 w-full" min="0" />
-          </div>
-        </div>
-
-        <button type="button" class="btn-eliminar" (click)="eliminarSubservicio(i)">
-          Eliminar
-        </button>
+      <div class="form-group">
+        <label for="nombre">Nombre del servicio:</label>
+        <input id="nombre" class="border p-2 w-full" formControlName="nombre" placeholder="Ej: Lavado Premium" />
       </div>
-    </div>
 
-    <button type="submit" class="btn-submit" [disabled]="form.invalid">
-      {{editandoId ? 'Actualizar Servicio' : 'Crear Servicio'}}
-    </button>
-  </form>
+      <div class="form-group">
+        <label for="categoria">Categoría:</label>
+        <select id="categoria" class="border p-2 w-full" formControlName="categoria" (change)="onCategoriaSeleccionada()">
+          <option [ngValue]="null">Seleccione categoría...</option>
+          <option *ngFor="let cat of categorias" [ngValue]="cat">{{ cat.nombre }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <button type="button" class="btn-submit" (click)="agregarSubservicio()" [disabled]="!tiposDisponibles.length">
+          + Agregar Subservicio
+        </button>
+        <p *ngIf="!tiposDisponibles.length" class="text-sm text-gray-500 mt-2">Seleccione categoría para ver tipos disponibles.</p>
+      </div>
+
+      <div formArrayName="subservicios" class="space-y-4">
+        <div *ngIf="subservicios.controls.length === 0" class="alert-subservicio">
+          Debe agregar al menos un subservicio.
+        </div>
+
+        <div *ngFor="let sub of subservicios.controls; let i = index" [formGroupName]="i" class="categoria-card border-l-4 border-green-400">
+          <div class="form-group">
+            <label>Nombre Subservicio:</label>
+            <input class="border p-2 w-full" formControlName="nombre" placeholder="Ej: Lavado interior" />
+          </div>
+
+          <div formArrayName="precios">
+            <div *ngFor="let precio of asFormArray(sub.get('precios')).controls; let j = index" [formGroupName]="j" class="mt-2">
+              <label>{{ precio.get('tipoVehiculo')?.value }}</label>
+              <input formControlName="precio" type="number" class="border p-2 w-full" min="0" placeholder="Precio" />
+            </div>
+          </div>
+
+          <button type="button" class="btn-eliminar" (click)="eliminarSubservicio(i)">
+            Eliminar Subservicio
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit mt-4" [disabled]="form.invalid">
+        {{ editandoId ? 'Actualizar Servicio' : 'Crear Servicio' }}
+      </button>
+    </form>
+  </div>
 </div>
 
 <div class="mt-10">
-  <h2 class="text-xl font-bold mb-4">Listado de servicios</h2>
+  
 
   <div *ngFor="let servicio of servicios" class="categoria-card">
-    <h3 class="font-semibold">{{ servicio.nombre }}</h3>
+    <h3 class="font-semibold text-lg">{{ servicio.nombre }}</h3>
 
-    <div *ngFor="let sub of servicio.subservicios" class="ml-4">
+    <div *ngFor="let sub of servicio.subservicios" class="ml-4 mt-2">
       <strong>Subservicio:</strong> {{ sub.nombre }}
       <div *ngFor="let precio of sub.precios" class="ml-4">
         {{ precio.tipoVehiculo }}: ${{ precio.precio }}
       </div>
     </div>
 
-    <div class="mt-2 flex gap-2">
-      
+    <div class="mt-4 flex gap-2">
       <button class="btn-eliminar" (click)="eliminarServicio(servicio)">Eliminar</button>
-      <button class="btn-editar" (click)="editarServicio(servicio)" >Editar</button>
+      <button class="btn-editar" (click)="editarServicio(servicio)">Editar</button>
     </div>
   </div>
+</div>
 </div>

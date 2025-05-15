@@ -238,11 +238,31 @@
 }
 
 .back-btn {
-  background-color: #ccc;
-  color: #333;
+  background-color:#4c9aff;
+  color: white;
 }
 
 .close-btn {
   background-color: #f44336;
   color: white;
 }
+
+
+.btn:disabled,
+.btn[disabled] {
+  background-color: #cccccc;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+
+/* Título de sección */
+.section-title {
+  font-size: 22px;
+  text-align: center;
+  color: #585670;
+  font-weight: 500;
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+}
+

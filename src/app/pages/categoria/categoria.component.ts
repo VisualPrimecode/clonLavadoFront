@@ -19,6 +19,8 @@ interface Categoria {
 export class CategoriaComponent implements OnInit {
 
   categorias: Categoria[] = [];
+  mostrarFormularioCategoria = false;
+
   nombre: string = '';
   tipos: string[] = [];
   tiposInput: string = ''; // Campo para input tipo texto separado por coma
@@ -72,7 +74,10 @@ export class CategoriaComponent implements OnInit {
       (error) => {
         console.error('Error al actualizar categoría', error);
       }
+      
     );
+    this.mostrarFormularioCategoria = true;
+    
   }
 
   eliminarCategoria(id: string): void {
