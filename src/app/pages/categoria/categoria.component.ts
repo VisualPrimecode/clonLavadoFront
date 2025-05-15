@@ -76,8 +76,8 @@ export class CategoriaComponent implements OnInit {
       }
       
     );
-    this.mostrarFormularioCategoria = true;
     
+    this.mostrarFormularioCategoria = true;
   }
 
   eliminarCategoria(id: string): void {
@@ -98,6 +98,7 @@ export class CategoriaComponent implements OnInit {
     this.nombre = categoria.nombre;
     this.tipos = categoria.tipos;
     this.tiposInput = categoria.tipos.join(', ');
+     this.mostrarFormularioCategoria = true; 
   }
 
   actualizarTiposDesdeInput(): void {
