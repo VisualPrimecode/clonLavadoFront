@@ -2,9 +2,10 @@
   <h3>Administrar Edificios</h3>
 
   <!-- Botón para mostrar/ocultar formulario de edificio -->
-  <button class="add-vehiculo-btn" (click)="cancelarFormulario()">
-    {{ editandoId ? 'Cancelar edición' : (showForm ? 'Cancelar' : 'Agregar Edificio') }}
-  </button>
+<button class="add-vehiculo-btn" (click)="toggleForm()">
+  {{ editandoId ? 'Cancelar edición' : (showForm ? 'Cancelar' : 'Agregar Edificio') }}
+</button>
+
 
   <!-- Formulario de edificio -->
   <div *ngIf="showForm" class="form-container">
@@ -25,7 +26,7 @@
       </div>
 
       <button type="submit" [disabled]="edificioForm.invalid" class="btn-submit">
-        {{ editandoId ? 'Actualizar Edificio' : 'guardar Edificio'}}
+        {{ editandoId ? 'Actualizar Edificio' : 'Guardar Edificio'}}
       </button>
     </form>
   </div>

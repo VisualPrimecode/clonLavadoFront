@@ -3,16 +3,15 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EdificiosService } from '../../services/edificios.service';
 
-
 @Component({
   selector: 'app-edificios',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule,FormsModule,ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './edificios.component.html',
-  styleUrl: './edificios.component.scss'
+  styleUrls: ['./edificios.component.scss']
 })
 export class EdificiosComponent {
-   edificioForm!: FormGroup;
+  edificioForm!: FormGroup;
   showForm = false;
   edificios: any[] = [];
   editandoId: string | null = null;
@@ -35,12 +34,8 @@ export class EdificiosComponent {
 
   cargarEdificios(): void {
     this.edificiosService.getEdificios().subscribe({
-      next: (data) => {
-        this.edificios = data;
-      },
-      error: (err) => {
-        console.error('Error al cargar edificios', err);
-      }
+      next: (data) => this.edificios = data,
+      error: (err) => console.error('Error al cargar edificios', err)
     });
   }
 
@@ -51,96 +46,77 @@ export class EdificiosComponent {
 
     if (this.editandoId) {
       this.edificiosService.actualizarEdificio(this.editandoId, edificio).subscribe({
-        next: () =>{
+        next: () => {
           this.cargarEdificios();
-          this.edificioForm.reset();
-          this.showForm = false;
-          this.editandoId = null;
-          alert('Edificio Actualizado');
+          this.resetFormulario();
+          alert('Edificio actualizado correctamente');
         },
-        error: (err) => {
-          console.error('Error al actualizar edificio',err);
-        }
+        error: (err) => console.error('Error al actualizar edificio', err)
       });
     } else {
       this.edificiosService.crearEdificio(edificio).subscribe({
         next: () => {
           this.cargarEdificios();
-          this.edificioForm.reset();
-          this.showForm = false;
+          this.resetFormulario();
           alert('Edificio creado correctamente');
         },
-        error: (err) =>{
-          console.error('Error al crear edificio',err);
-        }
-      })
+        error: (err) => console.error('Error al crear edificio', err)
+      });
     }
   }
 
   eliminarEdificio(id: string): void {
+    if (!confirm('¿Seguro que deseas eliminar este edificio?')) return;
+
     this.edificiosService.eliminarEdificio(id).subscribe({
-      next: () => {
-        this.cargarEdificios();
-      },
-      error: (err) => {
-        console.error('Error al eliminar edificio', err);
-      }
+      next: () => this.cargarEdificios(),
+      error: (err) => console.error('Error al eliminar edificio', err)
     });
   }
 
   // Datos del formulario de horarios
-horarioData = {
-  idEdificio: '',
-  fecha: '',
-  estado: '',
-  horariosDisponibles: [] as { hora: string; disponible: boolean }[]
-};
+  horarioData = {
+    idEdificio: '',
+    fecha: '',
+    estado: '',
+    horariosDisponibles: [] as { hora: string; disponible: boolean }[]
+  };
 
-agregarHorario() {
-  this.horarioData.horariosDisponibles.push({ hora: '', disponible: false });
-}
-
-eliminarHorario(index: number) {
-  this.horarioData.horariosDisponibles.splice(index, 1);
-}
-
-guardarHorario() {
-  if (!this.horarioData.idEdificio || !this.horarioData.fecha || this.horarioData.horariosDisponibles.length === 0) {
-    alert('Faltan datos');
-    return;
+  agregarHorario() {
+    this.horarioData.horariosDisponibles.push({ hora: '', disponible: false });
   }
 
-  console.log('enviando datos al backend:',this.horarioData)
+  eliminarHorario(index: number) {
+    this.horarioData.horariosDisponibles.splice(index, 1);
+  }
 
-  this.edificiosService.crearOActualizarHorario(
-    this.horarioData.idEdificio,
-    {
-      fecha: this.horarioData.fecha,
-      horariosDisponibles: this.horarioData.horariosDisponibles,
-      estado: this.horarioData.estado
+  guardarHorario() {
+    if (!this.horarioData.idEdificio || !this.horarioData.fecha || this.horarioData.horariosDisponibles.length === 0) {
+      alert('Faltan datos');
+      return;
     }
-  ).subscribe({
-    next: () => {
-      alert('Horario guardado correctamente');
-      this.horarioData = {
-        idEdificio: '',
-        fecha: '',
-        estado: '',
-        horariosDisponibles: []
-      };
-    },
-    error: (err) => {
-      console.error('Error al guardar horario', err);
-    }
-  });
-}
-//CONSULTAS DE HORARIOS
 
-horarioConsultados: any = null;
+    console.log('Enviando datos al backend:', this.horarioData);
 
-horariosConsultados: any[] = [];
+    this.edificiosService.crearOActualizarHorario(
+      this.horarioData.idEdificio,
+      {
+        fecha: this.horarioData.fecha,
+        horariosDisponibles: this.horarioData.horariosDisponibles,
+        estado: this.horarioData.estado
+      }
+    ).subscribe({
+      next: () => {
+        alert('Horario guardado correctamente');
+        this.resetHorarioData();
+      },
+      error: (err) => console.error('Error al guardar horario', err)
+    });
+  }
 
-consultarHorarios() {
+  horariosConsultados: any[] = [];
+
+  consultarHorarios() {
   if (!this.horarioData.idEdificio) {
     alert('Selecciona un edificio para consultar');
     return;
@@ -148,7 +124,24 @@ consultarHorarios() {
 
   this.edificiosService.getTodosLosHorarios(this.horarioData.idEdificio).subscribe({
     next: (data) => {
-      this.horariosConsultados = data;
+      console.log('Respuesta horarios:', data);
+      if (Array.isArray(data)) {
+        // Si es array, mapeamos cada item
+        this.horariosConsultados = data.map(item => ({
+          fecha: item.fecha || '',
+          estado: item.estado || '',
+          horariosDisponibles: item.horariosDisponibles || []
+        }));
+      } else if (data.$) {
+        // Si es un solo objeto
+        this.horariosConsultados = [{
+          fecha: data.$.fecha || '',
+          estado: data.$.estado || '',
+          horariosDisponibles: data.$.horariosDisponibles || []
+        }];
+      } else {
+        this.horariosConsultados = [];
+      }
     },
     error: (err) => {
       this.horariosConsultados = [];
@@ -158,46 +151,55 @@ consultarHorarios() {
   });
 }
 
-editarHorarioExistente(horario: any) {
-  this.horarioData.fecha = horario.fecha;
-  this.horarioData.estado = horario.estado;
-  this.horarioData.horariosDisponibles = [...horario.horariosDisponibles];
-}
 
-eliminarHorarioPorFecha (fecha: string) {
-  if (!this.horarioData.idEdificio) {
-    alert('Selecciona un edificio primero');
-    return;
+  editarHorarioExistente(horario: any) {
+    this.horarioData.fecha = horario.fecha;
+    this.horarioData.estado = horario.estado;
+    this.horarioData.horariosDisponibles = [...horario.horariosDisponibles];
   }
-  if(!confirm('¿Eliminar todos los horarios para el día ${fecha}?')) return;
 
-  this.edificiosService.eliminarHorarioPorFecha(this.horarioData.idEdificio, fecha).subscribe({
-    next: () => {
-      alert('Horario eliminado correctamente ');
-      this.consultarHorarios();
-    },
-    error: (err) => {
-      console.error('Error al eliminar horario', err);
+  eliminarHorarioPorFecha(fecha: string) {
+    if (!this.horarioData.idEdificio) {
+      alert('Selecciona un edificio primero');
+      return;
     }
-  });
-}
+    if (!confirm(`¿Eliminar todos los horarios para el día ${fecha}?`)) return;
 
-editarEdificio(edificio: any): void {
-  this.editandoId = edificio.id;
-  this.showForm = true;
-  this.edificioForm.patchValue ({
-    nombre: edificio.nombre,
-    direccion: edificio.direccion,
-    comuna: edificio.comuna
-  });
-}
+    this.edificiosService.eliminarHorarioPorFecha(this.horarioData.idEdificio, fecha).subscribe({
+      next: () => {
+        alert('Horario eliminado correctamente');
+        this.consultarHorarios();
+      },
+      error: (err) => console.error('Error al eliminar horario', err)
+    });
+  }
 
-cancelarFormulario(): void {
-  this.showForm = false;
-  this.edificioForm.reset();
-  this.editandoId = null;
-}
+  editarEdificio(edificio: any): void {
+    this.editandoId = edificio.id;
+    this.showForm = true;
+    this.edificioForm.patchValue({
+      nombre: edificio.nombre,
+      direccion: edificio.direccion,
+      comuna: edificio.comuna
+    });
+  }
 
+  cancelarFormulario(): void {
+    this.resetFormulario();
+  }
 
+  private resetFormulario(): void {
+    this.showForm = false;
+    this.edificioForm.reset();
+    this.editandoId = null;
+  }
 
+  private resetHorarioData(): void {
+    this.horarioData = {
+      idEdificio: '',
+      fecha: '',
+      estado: '',
+      horariosDisponibles: []
+    };
+  }
 }
