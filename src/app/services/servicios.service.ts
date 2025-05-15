@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class ServiciosService {
 
-  private apiUrl = 'https://lavado-backend.onrender.com';  // Cambiar según la URL de tu backend
+  private apiUrl = ' http://localhost:5000';  // Cambiar según la URL de tu backend
 
   constructor(private http: HttpClient) { }
 
