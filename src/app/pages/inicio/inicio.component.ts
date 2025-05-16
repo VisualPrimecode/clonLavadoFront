@@ -184,6 +184,7 @@ validarSeccion(seccion: number): boolean {
     this.reserva.precio = subservicio.precio;
   }
 hacerReserva(): void {
+  console.log('entro en hacerReserva');
   this.mensaje = '';
 
   if (!this.validarReserva()) {
@@ -210,10 +211,26 @@ hacerReserva(): void {
 
       // Redirigir a WhatsApp
       const mensajeWhatsapp = this.generarMensajeWhatsapp();
-      const numeroWhatsapp = '56956835126'; // Tu número en formato internacional sin "+" ni espacios
-      const url = `https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(mensajeWhatsapp)}`;
+const numeroWhatsapp = '56956835126';
 
-      window.open(url, '_blank');
+const userAgent = navigator.userAgent || navigator.vendor;
+
+// 1. Detectar si es móvil
+const esMovil = /android|iphone|ipad|ipod|windows phone/i.test(userAgent);
+
+// 2. Construir la URL adecuada
+let url: string;
+
+if (esMovil) {
+  // En móviles, usamos api.whatsapp.com (esto abre la app directamente)
+  url = `https://api.whatsapp.com/send?phone=${numeroWhatsapp}&text=${encodeURIComponent(mensajeWhatsapp)}`;
+} else {
+  // En escritorio, usamos WhatsApp Web (mejor compatibilidad)
+  url = `https://web.whatsapp.com/send?phone=${numeroWhatsapp}&text=${encodeURIComponent(mensajeWhatsapp)}`;
+}
+
+// Abrir WhatsApp con el mensaje prellenado
+window.open(url, '_blank');
 
       this.limpiarFormulario();
     },
@@ -226,22 +243,23 @@ hacerReserva(): void {
 
 generarMensajeWhatsapp(): string {
   const resumen = this.getResumen();
-  return `Hola, deseo confirmar mi reserva:
-- Edificio: ${resumen.edificioNombre}
-- Servicio: ${resumen.servicioNombre}
-- Subservicio: ${resumen.subservicioNombre}
-- Tipo: ${resumen.tipoVehiculo}
-- Patente: ${resumen.patente}
-- Departamento: ${resumen.departamento}
-- Fecha: ${resumen.fecha}
-- Hora: ${resumen.hora}
-- Precio: $${resumen.precio}`;
+  console.log('📤 Resumen para WhatsApppppp:', resumen); 
+  return `Hola, deseo confirmar mi reserva:\n` +
+         `- Edificio: ${resumen.edificioNombre}\n` +
+         `- Servicio: ${resumen.servicioNombre}\n` +
+         `- Subservicio: ${resumen.subservicioNombre}\n` +
+         `- Tipo: ${resumen.tipoVehiculo}\n` +
+         `- Patente: ${resumen.patente}\n` +
+         `- Departamento: ${resumen.departamento}\n` +
+         `- Fecha: ${resumen.fecha}\n` +
+         `- Hora: ${resumen.hora}\n` +
+         `- Precio: $${resumen.precio}`;
 }
 
   validarReserva(): boolean {
-    const { edificioId, servicioId, tipoVehiculo, subservicioId, patente, departamento, fecha, hora } = this.reserva;
-    return edificioId && servicioId && tipoVehiculo && subservicioId && patente && departamento && fecha && hora;
-  }
+  const { edificioId, servicioId, tipoVehiculo, subservicioId, patente, departamento, fecha, hora } = this.reserva;
+  return !!(edificioId && servicioId && tipoVehiculo && subservicioId && patente && departamento && fecha && hora);
+}
 
  limpiarFormulario(): void {
   this.reserva = {
@@ -264,6 +282,7 @@ generarMensajeWhatsapp(): string {
 }
 
   getResumen(): any {
+    console.log('Resumen de reserva:', this.reserva);
   return {
     edificioNombre: this.edificios.find(e => e.id === this.reserva.edificioId)?.nombre || '',
     servicioNombre: this.servicios.find(s => s.id === this.reserva.servicioId)?.nombre || '',

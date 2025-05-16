@@ -124,25 +124,38 @@ export class EdificiosComponent {
 
   this.edificiosService.getTodosLosHorarios(this.horarioData.idEdificio).subscribe({
     next: (data) => {
-      console.log('Respuesta horarios:', data);
-      if (Array.isArray(data)) {
-        // Si es array, mapeamos cada item
-        this.horariosConsultados = data.map(item => ({
-          fecha: item.fecha || '',
-          estado: item.estado || '',
-          horariosDisponibles: item.horariosDisponibles || []
-        }));
-      } else if (data.$) {
-        // Si es un solo objeto
-        this.horariosConsultados = [{
-          fecha: data.$.fecha || '',
-          estado: data.$.estado || '',
-          horariosDisponibles: data.$.horariosDisponibles || []
-        }];
-      } else {
-        this.horariosConsultados = [];
-      }
-    },
+  console.log('Respuesta horarios:', data);
+
+  const normalizar = (fecha: string) => fecha?.split('T')[0];
+
+  let todosLosHorarios: {
+    fecha: string;
+    estado: string;
+    horariosDisponibles: { hora: string; disponible: boolean }[];
+  }[] = [];
+
+  if (Array.isArray(data)) {
+    todosLosHorarios = data.map(item => ({
+      fecha: item.fecha || '',
+      estado: item.estado || '',
+      horariosDisponibles: item.horariosDisponibles || []
+    }));
+  } else if (data.$) {
+    todosLosHorarios = [{
+      fecha: data.$.fecha || '',
+      estado: data.$.estado || '',
+      horariosDisponibles: data.$.horariosDisponibles || []
+    }];
+  }
+
+  if (this.horarioData.fecha) {
+    this.horariosConsultados = todosLosHorarios.filter(h =>
+      normalizar(h.fecha) === normalizar(this.horarioData.fecha)
+    );
+  } else {
+    this.horariosConsultados = todosLosHorarios;
+  }
+},
     error: (err) => {
       this.horariosConsultados = [];
       alert('No hay horarios para este edificio');
