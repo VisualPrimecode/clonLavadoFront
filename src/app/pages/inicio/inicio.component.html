@@ -114,7 +114,13 @@
          <div class="btn-group">
     <button type="button" (click)="volverSection()" class="btn back-btn">Volver</button>
     <button type="button" (click)="cerrar()" class="btn close-btn">Cerrar</button>
-    <button type="button" (click)="nextSection()" [disabled]="!reserva.patente || !reserva.departamento" class="btn next-btn">Siguiente</button>
+    <button 
+      type="button" 
+      (click)="nextSection()" 
+      class="btn next-btn" 
+      [disabled]="!reserva.patente || !reserva.departamento">
+      Siguiente
+    </button>
   </div>
       </div>
 

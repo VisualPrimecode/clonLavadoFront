@@ -8,7 +8,9 @@ import { environment } from '../environments/environments.prod';
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl =  ` http://localhost:5000/login`;   // <--- cambiar cuando se actualice private apiUrl =  `${environment.apiUrl}/login`;
+  //private apiUrl =  ` http://localhost:5000/login`;
+  private apiUrl = 'https://lavado-backend.onrender.com/login'; // Corregido aquí
+   // <--- cambiar cuando se actualice private apiUrl =  `${environment.apiUrl}/login`;
   private authToken = new BehaviorSubject<string | null>(localStorage.getItem('authToken'));
 
   constructor(private http: HttpClient) {}

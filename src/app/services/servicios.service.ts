@@ -7,7 +7,9 @@ import { Observable } from 'rxjs';
 })
 export class ServiciosService {
 
-  private apiUrl = ' http://localhost:5000';  // // <--- cambiar cuando se actualice https://lavado-backend.onrender.com
+  //private apiUrl = ' http://localhost:5000';   // <--- cambiar cuando se actualice https://lavado-backend.onrender.com
+  private apiUrl = 'https://lavado-backend.onrender.com'; // Corregido aquí
+
   // // mas abajo hay un services de categoria por abajo de auth.guard y arriba de assets.
 
   constructor(private http: HttpClient) { }

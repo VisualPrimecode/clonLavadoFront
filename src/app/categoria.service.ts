@@ -7,8 +7,8 @@ import { Observable } from 'rxjs';
 })
 export class CategoriaService {
 
-  private apiUrl = 'http://localhost:5000/categorias'; // <--- cambiar cuando se actualice https://lavado-backend.onrender.com/categorias
-
+ // private apiUrl = 'http://localhost:5000/categorias';  <--- cambiar cuando se actualice https://lavado-backend.onrender.com/categorias
+  private apiUrl = 'https://lavado-backend.onrender.com/categorias';
   constructor(private http: HttpClient) { }
 
   // Método para crear una categoría

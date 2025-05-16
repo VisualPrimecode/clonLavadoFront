@@ -37,7 +37,8 @@ export class InicioComponent implements OnInit {
     hora: ''
   };
 
-  private baseUrl = 'http://localhost:5000/reservas'; // Corregido aquí
+  // private baseUrl = 'http://localhost:5000/reservas'; Corregido aquí
+  private baseUrl = 'https://lavado-backend.onrender.com/reservas'; // Corregido aquí
 
   constructor(
     private edificiosService: EdificiosService,
@@ -211,7 +212,9 @@ hacerReserva(): void {
 
       // Redirigir a WhatsApp
       const mensajeWhatsapp = this.generarMensajeWhatsapp();
-const numeroWhatsapp = '56956835126';
+
+// Abrir WhatsApp con el mensaje prellenado
+      const numeroWhatsapp = '56956835126';
 
 const userAgent = navigator.userAgent || navigator.vendor;
 
@@ -254,62 +257,75 @@ generarMensajeWhatsapp(): string {
          `- Fecha: ${resumen.fecha}\n` +
          `- Hora: ${resumen.hora}\n` +
          `- Precio: $${resumen.precio}`;
+  console.log('📤 Resumen para WhatsApppppp:', resumen); 
+  return `Hola, deseo confirmar mi reserva:\n` +
+         `- Edificio: ${resumen.edificioNombre}\n` +
+         `- Servicio: ${resumen.servicioNombre}\n` +
+         `- Subservicio: ${resumen.subservicioNombre}\n` +
+         `- Tipo: ${resumen.tipoVehiculo}\n` +
+         `- Patente: ${resumen.patente}\n` +
+         `- Departamento: ${resumen.departamento}\n` +
+         `- Fecha: ${resumen.fecha}\n` +
+         `- Hora: ${resumen.hora}\n` +
+         `- Precio: $${resumen.precio}`;
 }
 
   validarReserva(): boolean {
   const { edificioId, servicioId, tipoVehiculo, subservicioId, patente, departamento, fecha, hora } = this.reserva;
   return !!(edificioId && servicioId && tipoVehiculo && subservicioId && patente && departamento && fecha && hora);
 }
+ 
 
- limpiarFormulario(): void {
-  this.reserva = {
-    edificioId: '',
-    servicioId: '',
-    tipoVehiculo: '',
-    subservicioId: '',
-    patente: '',
-    departamento: '',
-    fecha: '',
-    hora: ''
-  };
-  this.servicioSeleccionado = null;
-  this.tipoVehiculoSeleccionado = null;
-  this.tiposVehiculoUnicos = [];
-  this.subserviciosFiltrados = [];
-  this.horariosDisponibles = [];
-  this.mensaje = '';
-  this.seleccionadoEdificioId = null;
-}
 
-  getResumen(): any {
-    console.log('Resumen de reserva:', this.reserva);
-  return {
-    edificioNombre: this.edificios.find(e => e.id === this.reserva.edificioId)?.nombre || '',
-    servicioNombre: this.servicios.find(s => s.id === this.reserva.servicioId)?.nombre || '',
-    subservicioNombre: this.reserva.subservicioNombre || '',
-    tipoVehiculo: this.reserva.tipoVehiculo || '',
-    patente: this.reserva.patente || '',
-    departamento: this.reserva.departamento || '',
-    fecha: this.reserva.fecha || '',
-    hora: this.reserva.hora || '',
-    precio: this.reserva.precio || ''
-  };
-}
-volverSection() {
-  if (this.currentSection > 1) {
-    this.currentSection--;
+  limpiarFormulario(): void {
+    this.reserva = {
+      edificioId: '',
+      servicioId: '',
+      tipoVehiculo: '',
+      subservicioId: '',
+      patente: '',
+      departamento: '',
+      fecha: '',
+      hora: ''
+    };
+    this.servicioSeleccionado = null;
+    this.tipoVehiculoSeleccionado = null;
+    this.tiposVehiculoUnicos = [];
+    this.subserviciosFiltrados = [];
+    this.horariosDisponibles = [];
+    this.mensaje = '';
+    this.seleccionadoEdificioId = null;
+  }
+
+    getResumen(): any {
+      console.log('Resumen de reserva:', this.reserva);
+    return {
+      edificioNombre: this.edificios.find(e => e.id === this.reserva.edificioId)?.nombre || '',
+      servicioNombre: this.servicios.find(s => s.id === this.reserva.servicioId)?.nombre || '',
+      subservicioNombre: this.reserva.subservicioNombre || '',
+      tipoVehiculo: this.reserva.tipoVehiculo || '',
+      patente: this.reserva.patente || '',
+      departamento: this.reserva.departamento || '',
+      fecha: this.reserva.fecha || '',
+      hora: this.reserva.hora || '',
+      precio: this.reserva.precio || ''
+    };
+  }
+  volverSection() {
+    if (this.currentSection > 1) {
+      this.currentSection--;
+    }
+  }
+
+  cerrar() {
+    this.currentSection = 1;
+    this.limpiarFormulario();
+  }
+
+  cerrarYVolverInicio() {
+    this.mensaje = '';
+    this.currentSection = 1;
+    this.limpiarFormulario(); // asegúrate de importar Router en el constructor
   }
 }
 
-cerrar() {
-  this.currentSection = 1;
-  this.limpiarFormulario();
-}
-
-cerrarYVolverInicio() {
-  this.mensaje = '';
-  this.currentSection = 1;
-  this.limpiarFormulario(); // asegúrate de importar Router en el constructor
-}
-
-}

@@ -7,8 +7,10 @@ import { Observable } from 'rxjs';
 })
 export class EdificiosService {
 
-  private apiUrl = 'http://localhost:5000/api/edificios';  // // <--- cambiar cuando se actualice https://lavado-backend.onrender.com/api/edificios
-  constructor(private http: HttpClient) {}
+   // private apiUrl = 'http://localhost:5000/api/edificios'; // <--- cambiar cuando se actualice https://lavado-backend.onrender.com/api/edificios
+    private apiUrl = 'https://lavado-backend.onrender.com/api/edificios'; // Corregido aquí
+
+   constructor(private http: HttpClient) {}
 
   getEdificios(): Observable<any> {
     return this.http.get<any>(this.apiUrl);
