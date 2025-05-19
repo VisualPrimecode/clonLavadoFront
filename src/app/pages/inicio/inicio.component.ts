@@ -99,6 +99,7 @@ export class InicioComponent implements OnInit {
       this.cargandoHorarios = true;
       this.edificiosService.getHorariosPorFecha(this.reserva.edificioId, this.reserva.fecha).subscribe(
         (response) => {
+          console.log('Horarios disponibles:', response);
           this.horariosDisponibles = response.horariosDisponibles?.filter((h: any) => h.disponible) || [];
           this.cargandoHorarios = false;
         },
@@ -208,7 +209,6 @@ hacerReserva(): void {
   this.http.post<any>(this.baseUrl, data).subscribe(
     (response) => {
       this.mensaje = '¡Gracias por tu solicitud!Tu pedido ha sido ingresado y será procesado pronto';
-      console.log('Reserva exitosa:', response);
 
       // Redirigir a WhatsApp
       const mensajeWhatsapp = this.generarMensajeWhatsapp();
@@ -216,10 +216,8 @@ hacerReserva(): void {
 // Abrir WhatsApp con el mensaje prellenado
       const numeroWhatsapp = '56956835126';
 
-const userAgent = navigator.userAgent || navigator.vendor;
-
 // 1. Detectar si es móvil
-const esMovil = /android|iphone|ipad|ipod|windows phone/i.test(userAgent);
+const esMovil = /Mobi|Android/i.test(navigator.userAgent);
 
 // 2. Construir la URL adecuada
 let url: string;
@@ -246,18 +244,6 @@ window.open(url, '_blank');
 
 generarMensajeWhatsapp(): string {
   const resumen = this.getResumen();
-  console.log('📤 Resumen para WhatsApppppp:', resumen); 
-  return `Hola, deseo confirmar mi reserva:\n` +
-         `- Edificio: ${resumen.edificioNombre}\n` +
-         `- Servicio: ${resumen.servicioNombre}\n` +
-         `- Subservicio: ${resumen.subservicioNombre}\n` +
-         `- Tipo: ${resumen.tipoVehiculo}\n` +
-         `- Patente: ${resumen.patente}\n` +
-         `- Departamento: ${resumen.departamento}\n` +
-         `- Fecha: ${resumen.fecha}\n` +
-         `- Hora: ${resumen.hora}\n` +
-         `- Precio: $${resumen.precio}`;
-  console.log('📤 Resumen para WhatsApppppp:', resumen); 
   return `Hola, deseo confirmar mi reserva:\n` +
          `- Edificio: ${resumen.edificioNombre}\n` +
          `- Servicio: ${resumen.servicioNombre}\n` +
@@ -298,7 +284,6 @@ generarMensajeWhatsapp(): string {
   }
 
     getResumen(): any {
-      console.log('Resumen de reserva:', this.reserva);
     return {
       edificioNombre: this.edificios.find(e => e.id === this.reserva.edificioId)?.nombre || '',
       servicioNombre: this.servicios.find(s => s.id === this.reserva.servicioId)?.nombre || '',
