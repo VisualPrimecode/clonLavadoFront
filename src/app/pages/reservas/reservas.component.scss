@@ -87,3 +87,14 @@ h2 {
     font-size: 24px;
   }
 }
+.boton-rojo {
+  background-color: #dc2626; // bg-red-600
+  color: white;
+  padding: 0.25rem 0.75rem;  // px-3 py-1
+  border-radius: 0.375rem;   // rounded
+  transition: background-color 0.3s ease;
+}
+
+.boton-rojo:hover {
+  background-color: #b91c1c; // hover:bg-red-700
+}

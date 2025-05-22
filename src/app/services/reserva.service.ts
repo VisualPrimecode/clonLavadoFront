@@ -24,6 +24,10 @@ export class ReservaService {
     return this.http.get<any[]>(this.baseUrl);
   }
   
+  // Eliminar una reserva por ID
+eliminarReserva(id: string): Observable<any> {
+  return this.http.delete(`${this.baseUrl}/${id}`);
+}
 
   // Puedes agregar aquí métodos adicionales como eliminar, actualizar, etc.
 }
